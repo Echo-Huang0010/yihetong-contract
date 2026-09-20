@@ -10,7 +10,17 @@ Contract.Pro 面向需要建设电子合同能力的企业、软件服务商、�
 
 正式签署服务支持对接 e签宝 CA 能力。根据实际业务配置，可完成签署主体实名认证、数字证书申请、签署意愿确认、可信签名签章和签署记录留存。电子签名的法律效力以具体签署流程、证据完整性、适用法律及业务场景为准。
 
-**[一合通官方网站](https://yihetong.yi-types.com/)**　**[客户交付官网演示](https://esign.yi-types.com/)**　**[H5 体验](https://esign.yi-types.com/h5/)**　**[管理后台演示](https://esign-manage-admin.yi-types.com/demo/manage/)**　**[开放智能平台 / 完整产品](https://smart.yi-types.com/)**
+## 快速入口
+
+| 入口 | 地址 | 用途 |
+| --- | --- | --- |
+| 在线体验 | [客户交付官网演示](https://esign.yi-types.com/) · [H5 体验](https://esign.yi-types.com/h5/) | 直接查看合同创建、发起、签署与归档流程 |
+| 产品官网 | [一合通官方网站](https://yihetong.yi-types.com/) | 查看产品介绍、功能说明与服务入口 |
+| 管理后台演示 | [打开管理后台](https://esign-manage-admin.yi-types.com/demo/manage/) | 查看运营、合同、模板和配置功能 |
+| 开放智能平台 | [进入平台](https://smart.yi-types.com/) | 查看完整产品、商业授权与合同额度服务 |
+| 下载社区安装包 | [下载 2.0.1-r2 安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/yihetong-community-installer-2.0.1-r2-regression-20260921.zip) | 获取可在 WSL2/Linux 环境使用的社区安装包 |
+| 私有化部署 | [查看部署手册 PDF](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/系统部署手册.pdf) | 了解环境准备、配置、安装、校验与回退 |
+| 项目入口 | [GitHub](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee](https://gitee.com/yi-lian-shu-ju/mini-contract) | 查看源码、更新记录与社区协作入口 |
 
 <p align="center">
   <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/contract-pro-business-flow.png" alt="Contract.Pro 从合同创建到签署归档的完整业务流程" width="100%">
@@ -19,12 +29,12 @@ Contract.Pro 面向需要建设电子合同能力的企业、软件服务商、�
 ## 产品介绍视频
 
 <p align="center">
-  <a href="https://yihetong.yi-types.com/media/yihetong-promo-master-16x9.mp4">
-    <img src="https://yihetong.yi-types.com/media/yihetong-promo-master-cover-16x9.png" alt="Contract.Pro 企业级电子合同平台产品介绍视频" width="100%">
+  <a href="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/media/yihetong-promo-master-16x9.mp4">
+    <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/media/yihetong-promo-master-cover-16x9.png" alt="Contract.Pro 企业级电子合同平台产品介绍视频" width="100%">
   </a>
 </p>
 
-<p align="center"><strong><a href="https://yihetong.yi-types.com/media/yihetong-promo-master-16x9.mp4">▶ 观看 Contract.Pro 产品介绍视频</a></strong></p>
+<p align="center"><strong><a href="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/media/yihetong-promo-master-16x9.mp4">▶ 观看 Contract.Pro 产品介绍视频</a></strong></p>
 
 ## 为什么选择 Contract.Pro
 
