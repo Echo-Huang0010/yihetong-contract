@@ -428,27 +428,27 @@ contract-pro
 
 Contract.Pro 可以安装到个人电脑的 WSL2 Ubuntu 环境，也可以部署到 Ubuntu 22.04/24.04 或 Rocky Linux 9 服务器。安装过程不限定云厂商，也不强制使用 Agent、阿里云 RAM 或特定控制台。
 
-- [下载 2.0.1 社区安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1/yihetong-community-installer-2.0.1.zip)
-- [查看 SHA-256 校验清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1/ARTIFACT_SHA256SUMS.txt)
-- [查看制品清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1/ARTIFACT_MANIFEST.json)
-- [查看系统部署手册](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1/Yihetong-Deployment-Manual.pdf)
+- [下载 2.0.1-r2 社区安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/yihetong-community-installer-2.0.1-r2-regression-20260921.zip)
+- [查看 SHA-256 校验清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/PACKAGE_SHA256SUMS.txt)
+- [查看制品清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/ARTIFACT_MANIFEST.json)
+- [查看系统部署手册](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/系统部署手册.pdf)
 
 安装包 SHA-256
 
 ```text
-ac90b7867a89dea5f9ce5d3e8a817223201db5c0dfc58c983b369df39187c397
+f2abc8719d0f7c5576cf41cee04c34f53f718c5192dc5248c59b602106ca8a57
 ```
 
 Windows 校验
 
 ```powershell
-Get-FileHash .\yihetong-community-installer-2.0.1.zip -Algorithm SHA256
+Get-FileHash .\yihetong-community-installer-2.0.1-r2-regression-20260921.zip -Algorithm SHA256
 ```
 
 Linux / WSL2 校验
 
 ```bash
-sha256sum yihetong-community-installer-2.0.1.zip
+sha256sum yihetong-community-installer-2.0.1-r2-regression-20260921.zip
 ```
 
 校验值一致后，再按照压缩包内的部署手册准备配置并安装。社区安装不要求 License 或 Lease，正式签署保持关闭；密码、AccessKey、AppSecret 和证书私钥只放在自己的受保护配置中，不写入代码仓库。商业授权和正式签发由独立受控渠道提供，不包含在社区包中。
@@ -509,6 +509,11 @@ Contract.Pro 通过两种交付形态服务不同用户。
 可以。安装包提供 CLI 和安装辅助能力，外部 Agent 可通过 Skill、MCP 或标准接口完成合同文件上传、参与方设置、发起与状态查询等流程。调用时需要使用对应部署实例的身份与授权。
 
 ## 更新记录
+
+### Contract.Pro v2.0.1-r2
+
+- 同步最新一合通运行版本的通用兼容修复，社区安装包、H5、管理端和用户端构建来自同一主版本
+- 更新 OSS 下载、校验清单和部署资料入口；社区包仍不包含商业信任材料，正式签署保持关闭
 
 ### Contract.Pro v2.0.1
 
