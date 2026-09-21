@@ -37,6 +37,11 @@ function request(obj) {
       timeout: 2 * 60000,
       header: headers,
       success: function(res) {
+        // A response from the previous account must not update or invalidate the new session.
+        if (headers['x-access-token'] && headers['x-access-token'] !== store.state.token) {
+          reject({ code: 'SESSION_CHANGED', message: '账号已切换，请重新操作' });
+          return;
+        }
         if(res.header && res.header['content-type'] === 'image/jpeg'){
             resolve(res.data);
             return;
@@ -49,9 +54,7 @@ function request(obj) {
           const code = res.data && res.data.code;
           const message = readableMessage(res.data && res.data.message, '请求失败');
           if (code == 1000) {
-            store.commit('setToken', '');
-            uni.removeStorageSync('token');
-            store.commit('setUserInfo', '');
+            store.commit('clearSession');
             uni.showModal({
               title: '异地登录提醒',
               content: '您的账号在其他设备登录，如非本人请及时更换密码！',
@@ -59,18 +62,16 @@ function request(obj) {
               confirmColor: '#317CFF',
               showCancel: false,
               success: function(res) {
-                if (res.confirm) {
+                if (res.confirm && !store.state.token) {
                   uni.reLaunch({
                     url: '/pages/login/login?logout=1',
                   });
                 }
               },
             });
-            reject();
+            reject({ code, message });
           } else if (code == 1010 || code == 1051) {
-            store.commit('setToken', '');
-            uni.removeStorageSync('token');
-            store.commit('setUserInfo', '');
+            store.commit('clearSession');
             uni.showModal({
                 title: '登录失效提醒',
                 content: res.data.message,
@@ -78,7 +79,7 @@ function request(obj) {
                 confirmColor: '#317CFF',
                 showCancel: true,
                 success: function(res) {
-                  if (res.confirm) {
+                  if (res.confirm && !store.state.token) {
                     // token过期
                     uni.reLaunch({
                         url: '/pages/login/login',
@@ -87,9 +88,7 @@ function request(obj) {
                 },
               });
 
-            // this.$store.dispatch('login').then(res => {
-            //   resolve(request(obj));
-            // });
+            reject({ code, message });
           } else {
             reject(res.data);
             if (!silent) {
@@ -103,7 +102,7 @@ function request(obj) {
         }
       },
       fail: function(res) {
-        reject();
+        reject({ message: '网络异常，请检查网络！' });
         if (!silent) {
           uni.showToast({
             title: '网络异常，请检查网络！',

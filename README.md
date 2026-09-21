@@ -18,8 +18,8 @@ Contract.Pro 面向需要建设电子合同能力的企业、软件服务商、�
 | 产品官网 | [一合通官方网站](https://yihetong.yi-types.com/) | 查看产品介绍、功能说明与服务入口 |
 | 管理后台演示 | [打开管理后台](https://esign-manage-admin.yi-types.com/demo/manage/) | 查看运营、合同、模板和配置功能 |
 | 开放智能平台 | [进入平台](https://smart.yi-types.com/) | 查看完整产品、商业授权与合同额度服务 |
-| 下载社区安装包 | [下载 2.0.1-r2 安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/yihetong-community-installer-2.0.1-r2-regression-20260921.zip) | 获取可在 WSL2/Linux 环境使用的社区安装包 |
-| 私有化部署 | [查看部署手册 PDF](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/系统部署手册.pdf) | 了解环境准备、配置、安装、校验与回退 |
+| 下载社区安装包 | [下载 2.0.1-r6 安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/yihetong-community-installer-2.0.1-r6-installer-20260922.zip) | 获取可在 Windows、WSL2/Linux 环境使用的社区安装包 |
+| 私有化部署 | [查看安装说明](docs/INSTALLATION.md) | 了解环境准备、配置、安装、校验与回退 |
 | 项目入口 | [GitHub](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee](https://gitee.com/yi-lian-shu-ju/mini-contract) | 查看源码、更新记录与社区协作入口 |
 
 <p align="center">
@@ -438,27 +438,27 @@ contract-pro
 
 Contract.Pro 可以安装到个人电脑的 WSL2 Ubuntu 环境，也可以部署到 Ubuntu 22.04/24.04 或 Rocky Linux 9 服务器。安装过程不限定云厂商，也不强制使用 Agent、阿里云 RAM 或特定控制台。
 
-- [下载 2.0.1-r2 社区安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/yihetong-community-installer-2.0.1-r2-regression-20260921.zip)
-- [查看 SHA-256 校验清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/PACKAGE_SHA256SUMS.txt)
-- [查看制品清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/ARTIFACT_MANIFEST.json)
-- [查看系统部署手册](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r2-regression-20260921/系统部署手册.pdf)
+- [下载 2.0.1-r6 社区安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/yihetong-community-installer-2.0.1-r6-installer-20260922.zip)
+- [下载合同插件 2.2.2](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/yihetong-contract.zip)
+- [查看 SHA-256 校验清单](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/PACKAGE_SHA256SUMS.txt)
+- [查看合同插件安装与验收说明](docs/CONTRACT_PLUGIN.md)
 
 安装包 SHA-256
 
 ```text
-f2abc8719d0f7c5576cf41cee04c34f53f718c5192dc5248c59b602106ca8a57
+3d4755e38230cf0c0af4f0dce4af7ebfa6558498a8774b6bb8dfc6d9c3dc9292
 ```
 
 Windows 校验
 
 ```powershell
-Get-FileHash .\yihetong-community-installer-2.0.1-r2-regression-20260921.zip -Algorithm SHA256
+Get-FileHash .\yihetong-community-installer-2.0.1-r6-installer-20260922.zip -Algorithm SHA256
 ```
 
 Linux / WSL2 校验
 
 ```bash
-sha256sum yihetong-community-installer-2.0.1-r2-regression-20260921.zip
+sha256sum yihetong-community-installer-2.0.1-r6-installer-20260922.zip
 ```
 
 校验值一致后，再按照压缩包内的部署手册准备配置并安装。社区安装不要求 License 或 Lease，正式签署保持关闭；密码、AccessKey、AppSecret 和证书私钥只放在自己的受保护配置中，不写入代码仓库。商业授权和正式签发由独立受控渠道提供，不包含在社区包中。
@@ -519,6 +519,11 @@ Contract.Pro 通过两种交付形态服务不同用户。
 可以。安装包提供 CLI 和安装辅助能力，外部 Agent 可通过 Skill、MCP 或标准接口完成合同文件上传、参与方设置、发起与状态查询等流程。调用时需要使用对应部署实例的身份与授权。
 
 ## 更新记录
+
+### Contract.Pro v2.0.1-r6
+
+- 新增合同插件 2.2.2，提供合同查询、准备、人工确认发起、状态与下载的 CLI、Skill 和 MCP 接入
+- 更新 Windows、WSL2/Linux 安装包、合同插件与统一 SHA-256 校验入口；社区包仍不包含商业信任材料，正式签署保持关闭
 
 ### Contract.Pro v2.0.1-r2
 

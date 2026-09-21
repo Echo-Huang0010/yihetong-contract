@@ -157,6 +157,7 @@ export default {
     return {
       id: '',
       loading: false,
+      submitting: false,
       showDialog: false,
       coverLoadError: false,
       serviceDetail: {
@@ -277,6 +278,7 @@ export default {
     
     // 处理表单提交
     async handleSubmitForm() {
+      if (this.submitting) return;
       // 表单验证
       if (!this.formData.name.trim()) {
         uni.showToast({
@@ -294,6 +296,9 @@ export default {
         return;
       }
       
+      this.submitting = true;
+      let feedback = '服务申请已提交';
+      let submitted = false;
       try {
         uni.showLoading({
           title: '提交中...'
@@ -311,10 +316,7 @@ export default {
         const result = await applyService(params);
         
         if (result) {
-          uni.showToast({
-            title: '服务申请已提交',
-            icon: 'success'
-          });
+          submitted = true;
           
           // 关闭弹窗并清空表单
           this.$refs.servicePopup.close();
@@ -324,20 +326,15 @@ export default {
             description: ''
           };
         } else {
-          uni.showToast({
-            title: result.message || '提交失败，请重试',
-            icon: 'none'
-          });
+          feedback = '提交失败，请重试';
         }
       } catch (error) {
-        console.error('提交服务申请失败:', error);
-        uni.showToast({
-          title: '提交失败，请重试',
-          icon: 'none'
-        });
+        feedback = (error && error.message) || '提交失败，请重试';
       } finally {
         uni.hideLoading();
+        this.submitting = false;
       }
+      uni.showToast({ title: feedback, icon: submitted ? 'success' : 'none' });
     }
   }
 };

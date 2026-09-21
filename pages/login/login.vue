@@ -367,6 +367,9 @@ export default {
             const inviteCode = uni.getStorageSync('inviteCode')
             appletsLogin({
               code: loginRes.code,
+              phoneCode: phoneAuth.code,
+              encryptedData: phoneAuth.encryptedData,
+              iv: phoneAuth.iv,
               inviteCode: inviteCode || ''
             })
               .then(res => {

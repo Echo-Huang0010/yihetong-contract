@@ -1,21 +1,30 @@
 {
   "name": "@yihetong/yhtctl",
-  "version": "2.0.0-phase3",
+  "version": "2.2.2",
   "private": true,
   "type": "module",
   "bin": {
-    "yhtctl": "bin/yhtctl.mjs"
+    "yht": "bin/yht.mjs",
+    "yhtctl": "bin/yhtctl.mjs",
+    "yht-contract-mcp": "mcp/server.mjs"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node bin/yhtctl.mjs config validate --profile ../../deploy/customer-profile/template/customer-profile.yaml --secrets ../../deploy/customer-profile/template/secrets.refs.yaml"
+    "assemble:contract": "node scripts/assemble-contract-workbuddy.mjs",
+    "check": "node bin/yhtctl.mjs config validate --profile ../../deploy/customer-profile/template/customer-profile.yaml --secrets ../../deploy/customer-profile/template/secrets.refs.yaml",
+    "mcp": "node mcp/server.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.0.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
-    "yaml": "2.9.0"
+    "yaml": "2.9.0",
+    "zod": "4.5.4"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.0.0"
   }
 }

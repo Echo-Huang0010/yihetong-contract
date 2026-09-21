@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "yht-contract-connections/v1",
+  "profiles": {
+    "customer-a": {
+      "connectionId": "customer-a-primary",
+      "apiBaseUrl": "https://sign.customer-a.example",
+      "tenantId": "tenant-a",
+      "customerId": "customer-a",
+      "statePath": "C:\\Protected\\Yihetong\\customer-a-contract-state.json",
+      "auth": {
+        "method": "password",
+        "phoneRef": "YHT_CONTRACT_PHONE_CUSTOMER_A",
+        "secretRef": "YHT_CONTRACT_SECRET_CUSTOMER_A"
+      },
+      "downloadHosts": ["contracts.customer-a.example"],
+      "launchHosts": ["sign-provider.customer-a.example"],
+      "uploadRoots": ["C:\\Protected\\Yihetong\\customer-a-documents"]
+    },
+    "customer-b": {
+      "connectionId": "customer-b-primary",
+      "apiBaseUrl": "https://sign.customer-b.example",
+      "tenantId": "tenant-b",
+      "customerId": "customer-b",
+      "statePath": "C:\\Protected\\Yihetong\\customer-b-contract-state.json",
+      "auth": {
+        "method": "sms",
+        "phoneRef": "YHT_CONTRACT_PHONE_CUSTOMER_B",
+        "secretRef": "YHT_CONTRACT_SECRET_CUSTOMER_B",
+        "challengeAnswerRef": "YHT_CONTRACT_CHALLENGE_ANSWER_CUSTOMER_B"
+      },
+      "downloadHosts": [],
+      "launchHosts": [],
+      "uploadRoots": ["C:\\Protected\\Yihetong\\customer-b-documents"]
+    }
+  }
+}

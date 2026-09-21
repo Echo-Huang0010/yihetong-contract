@@ -1,0 +1,1 @@
+export const CONTRACT_PLUGIN_VERSION = '2.2.2'

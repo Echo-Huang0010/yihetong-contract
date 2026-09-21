@@ -11,9 +11,8 @@
         <view class="content-layer">
           <!-- Logo和标题 -->
           <view class="logo-section">
-            <view class="logo logo-badge">
-              <text class="logo-fallback-text">签</text>
-              <image class="logo-image" :src="pageLogo" mode="aspectFit"></image>
+            <view v-if="pageLogo" class="logo logo-badge">
+              <image class="logo-image" :src="pageLogo" mode="aspectFit" @error="handlePageLogoError"></image>
             </view>
             <text class="app-title">{{ activeSetting.appName }}</text>
           </view>
@@ -225,6 +224,8 @@ export default {
       authObj: {},
       authCompanyObj: {},
       admin: false,
+      pageLogoUseLocalFallback: false,
+      pageLogoUnavailable: false,
     };
   },
   onShow() {
@@ -257,6 +258,8 @@ export default {
       return this.brandConfig || this.setting;
     },
     pageLogo() {
+      if (this.pageLogoUnavailable) return '';
+      if (this.pageLogoUseLocalFallback) return this.setting.logoIcon;
       return this.activeSetting.logoIcon ||
         this.activeSetting.logoSquare ||
         this.activeSetting.logo ||
@@ -276,6 +279,13 @@ export default {
   },
   methods: {
     ...mapActions(['uinfo']),
+    handlePageLogoError() {
+      if (!this.pageLogoUseLocalFallback && this.pageLogo !== this.setting.logoIcon) {
+        this.pageLogoUseLocalFallback = true;
+        return;
+      }
+      this.pageLogoUnavailable = true;
+    },
     handleProfileClick() {
       if (!this.userInfo) {
         this.common.navigateTo('/pages/login/login');
@@ -462,9 +472,12 @@ export default {
       });
     },
     logout() {
-      logout().then(() => {
-        uni.redirectTo({
-          url: '/pages/login/login',
+      const token = this.$store.state.token;
+      logout().catch(() => null).finally(() => {
+        if (this.$store.state.token && this.$store.state.token !== token) return;
+        this.$store.commit('clearSession');
+        uni.reLaunch({
+          url: '/pages/login/login?logout=1',
         });
       });
     },
@@ -476,6 +489,10 @@ export default {
     },
   },
   watch: {
+    brandConfig() {
+      this.pageLogoUseLocalFallback = false;
+      this.pageLogoUnavailable = false;
+    },
     userInfo(value) {
       this.getCurrentState();
       if (!value.companyAccountId) {
@@ -546,14 +563,6 @@ export default {
       width: 100%;
       height: 100%;
       z-index: 2;
-    }
-
-    .logo-fallback-text {
-      color: #1677FF;
-      font-size: 30rpx;
-      font-weight: 700;
-      line-height: 56rpx;
-      z-index: 1;
     }
 
     .app-title {

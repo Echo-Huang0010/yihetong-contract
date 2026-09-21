@@ -18,7 +18,7 @@ import {
   YhtError,
 } from '../lib/common.mjs'
 import { driftPlan, materializeAuthority } from '../lib/authority.mjs'
-import { createConfigurationWorkspace } from '../lib/config-init.mjs'
+import { buildRequiredConfigurationChecklist, createConfigurationWorkspace, renderRequiredConfigurationChecklist } from '../lib/config-init.mjs'
 import { buildDeploymentPreflight } from '../lib/deployment.mjs'
 import { queryInstalledDeployRows, install, installationStatus, verifyInstallation, createBackup, rollback } from '../lib/installation.mjs'
 import { packageSummary, verifyPackage } from '../lib/package.mjs'
@@ -31,18 +31,23 @@ import {
   resolveSecrets,
 } from '../lib/secrets.mjs'
 import { doctorChecks } from '../lib/system.mjs'
+import { createInstallerSession, publicInstallerSession, storeInstallerSecrets } from '../lib/installer-session.mjs'
+import { bootstrapEnvironmentFromProcess, runInstallerAction } from '../lib/installer-session-runner.mjs'
+import { startInstallerServer } from '../lib/installer-server.mjs'
 import {
   activateCommercialLicense,
   activationTrustBundleFingerprint,
   activationFileDescriptors,
   applyTrustTransition,
   assertCommercialAuthorization,
+  communityAuthorizationStatus,
   createInstanceRequest,
   evaluateCommercialAuthorization,
   generateInstanceIdentity,
   loadOfficialTrustBundle,
   refreshCommercialLease,
 } from '../lib/license.mjs'
+import { contractHelp, dispatchContractCommand } from '../lib/contract-cli.mjs'
 
 const packageJson = readJson(path.join(cliRoot, 'package.json'))
 
@@ -53,6 +58,7 @@ Usage:
   yhtctl doctor [--profile FILE] [--json]
   yhtctl prepare --package-root DIR [--yes] [--json]
   yhtctl config init --output DIR [--answers FILE | --interactive | command options]
+  yhtctl config checklist --profile FILE --secrets FILE [--out FILE] [--json]
   yhtctl config validate --profile FILE --secrets FILE [--json]
   yhtctl config plan --profile FILE --secrets FILE [--deploy-db-snapshot FILE] [--json]
   yhtctl config render --profile FILE --secrets FILE [--secrets-bundle FILE] [--output DIR]
@@ -71,10 +77,18 @@ Usage:
   yhtctl evidence --profile FILE --secrets FILE [--json]
   yhtctl backup --profile FILE --secrets FILE [--reason TEXT] [--json]
   yhtctl rollback --profile FILE --secrets FILE (--receipt FILE | --database-manifest FILE) --yes
+  yhtctl session create --mode quick|custom [--answers FILE] [--state-root DIR]
+  yhtctl session show --id UUID [--state-root DIR]
+  yhtctl session action --id UUID --action NAME [--dry-run] [--state-root DIR]
+  yhtctl session secrets-from-env --id UUID --refs FILE [--state-root DIR]
+  yhtctl session serve [--port PORT] [--no-open] [--state-root DIR]
   yhtctl version [--package-root DIR] [--json]
   yhtctl manifest --package-root DIR [--verify] [--json]
+  yhtctl contract help
 
 Customer secrets are referenced by secrets.refs.yaml. Commands never print secret values.
+
+${contractHelp()}
 `
 }
 
@@ -240,6 +254,7 @@ async function configurationInitAnswers(options) {
     environment: optionAnswer(options, 'environment') ?? fromFile.environment,
     installProfile: optionAnswer(options, 'install-profile') ?? fromFile.installProfile,
     owner: optionAnswer(options, 'owner') ?? fromFile.owner,
+    provider: optionAnswer(options, 'provider') ?? fromFile.provider,
     region: optionAnswer(options, 'region') ?? fromFile.region,
     instanceId: optionAnswer(options, 'instance-id') ?? fromFile.instanceId,
     workbenchProfile: optionAnswer(options, 'workbench-profile') ?? fromFile.workbenchProfile,
@@ -247,6 +262,7 @@ async function configurationInitAnswers(options) {
     storageRegion: optionAnswer(options, 'storage-region') ?? fromFile.storageRegion,
     privateBucket: optionAnswer(options, 'private-bucket') ?? fromFile.privateBucket,
     assetsBucket: optionAnswer(options, 'assets-bucket') ?? fromFile.assetsBucket,
+    storageCredentialMode: optionAnswer(options, 'storage-credential-mode') ?? fromFile.storageCredentialMode,
     ramRoleName: optionAnswer(options, 'ram-role-name') ?? fromFile.ramRoleName,
     controlPlaneUrl: optionAnswer(options, 'control-plane-url') ?? fromFile.controlPlaneUrl,
     miniAppId: optionAnswer(options, 'mini-app-id') ?? fromFile.miniAppId,
@@ -264,14 +280,16 @@ async function configurationInitAnswers(options) {
     await ask('companyName', 'Public operating entity')
     await ask('baseDomain', 'Base domain (non-secret)')
     await ask('environment', 'Environment staging|production', 'staging')
-    await ask('installProfile', 'Install profile community|commercial', 'commercial')
+    await ask('installProfile', 'Install profile community|commercial', 'community')
     await ask('owner', 'External action owner', 'delivery-owner')
     if (answers.environment === 'production') {
       for (const [key, label] of [
-        ['region', 'Cloud region'], ['instanceId', 'ECS instance ID'], ['workbenchProfile', 'Workbench profile'],
+        ['provider', 'Host provider generic-linux|aliyun-ecs'], ['region', 'Host region or site'], ['instanceId', 'Host instance ID'],
         ['targetId', 'Deployment target ID'], ['storageRegion', 'OSS region'], ['privateBucket', 'Private bucket'],
-        ['assetsBucket', 'Assets bucket'], ['ramRoleName', 'RAM role name'], ['controlPlaneUrl', 'License control-plane URL'],
+        ['assetsBucket', 'Assets bucket'], ['storageCredentialMode', 'Storage credential mode secret-ref|ram-role'],
       ]) await ask(key, label)
+      if (answers.storageCredentialMode === 'ram-role') await ask('ramRoleName', 'RAM role name')
+      if (answers.installProfile === 'commercial') await ask('controlPlaneUrl', 'License control-plane URL')
     }
     return answers
   } finally {
@@ -300,6 +318,26 @@ async function commandValidate(options) {
     errors: result.errors,
   }
   process.stdout.write(jsonResult(output))
+  if (!result.valid) process.exitCode = 2
+}
+
+async function commandChecklist(options) {
+  const result = validateProfileDocuments(profileOptions(options))
+  const checklist = buildRequiredConfigurationChecklist(result.profile, result.refs, { validationErrors: result.errors })
+  const markdown = renderRequiredConfigurationChecklist(checklist)
+  const outputPath = options.out ? path.resolve(String(options.out)) : null
+  if (outputPath) atomicWrite(outputPath, markdown, 0o640)
+  if (options.json) {
+    process.stdout.write(jsonResult({
+      status: result.valid ? checklist.status : 'needs_input',
+      profileFingerprint: result.profileFingerprint,
+      validationErrors: result.errors,
+      output: outputPath,
+      checklist,
+    }))
+  } else {
+    process.stdout.write(markdown)
+  }
   if (!result.valid) process.exitCode = 2
 }
 
@@ -393,7 +431,7 @@ async function commandInstall(options, allowUpdate = false) {
   const community = authorizationProfile.profile.installProfile === 'community'
   const activationDir = community ? null : activationDirOption(options)
   const authorization = community
-    ? { status: 'not_required', installProfile: 'community', signingCreationEnabled: false }
+    ? communityAuthorizationStatus()
     : assertCommercialAuthorization({
       profile: authorizationProfile.profile,
       profileFingerprint: authorizationProfile.profileFingerprint,
@@ -413,6 +451,7 @@ async function commandInstall(options, allowUpdate = false) {
       },
       additionalEnvironment: {
         WX_PAY_ENABLED: String(authorizationProfile.profile.capabilities.payment.enabled),
+        ...bootstrapEnvironmentFromProcess(process.env),
         ...(community ? { YHT_LICENSE_ENFORCEMENT: 'community' } : {
           YHT_LICENSE_PROFILE_FINGERPRINT: authorizationProfile.profileFingerprint,
           YHT_LICENSE_EXPECTED_VERSION: packageCheck.version,
@@ -473,17 +512,27 @@ async function commandStatus(options, verify = false) {
     ? verifyInstallation({ profile: profileResult.profile, profileFingerprint: profileResult.profileFingerprint, rootPrefix: rootPrefix(options), skipRuntime: Boolean(options['skip-runtime']) })
     : installationStatus({ profile: profileResult.profile, profileFingerprint: profileResult.profileFingerprint, rootPrefix: rootPrefix(options), skipRuntime: Boolean(options['skip-runtime']) })
   if (result.state) {
-    const authorization = evaluateAuthorizationSafe({
-      profile: profileResult.profile,
-      profileFingerprint: profileResult.profileFingerprint,
-      version: result.state.version,
-      installerManifestFingerprint: result.state.packageManifestFingerprint,
-      activationDir: path.join(result.paths.configRoot, 'commercial'),
-      purpose: 'runtime',
-    })
+    const community = profileResult.profile.installProfile === 'community'
+    const authorization = community
+      ? communityAuthorizationStatus()
+      : evaluateAuthorizationSafe({
+        profile: profileResult.profile,
+        profileFingerprint: profileResult.profileFingerprint,
+        version: result.state.version,
+        installerManifestFingerprint: result.state.packageManifestFingerprint,
+        activationDir: path.join(result.paths.configRoot, 'commercial'),
+        purpose: 'runtime',
+      })
     result.authorization = authorization
-    result.checks.push({ id: 'commercial-authorization', ok: ['active', 'bootstrap', 'grace'].includes(authorization.state), actual: authorization })
+    result.checks.push({ id: 'commercial-authorization', ok: community || ['active', 'bootstrap', 'grace'].includes(authorization.state), actual: authorization })
     if (!result.checks[result.checks.length - 1].ok) result.status = 'fail'
+    if (verify && result.receiptPath && result.receipt) {
+      result.receipt.status = result.status
+      result.receipt.authorization = authorization
+      delete result.receipt.receiptDigest
+      result.receipt.receiptDigest = sha256Object(result.receipt)
+      atomicWrite(result.receiptPath, canonicalJson(result.receipt), 0o640)
+    }
   }
   process.stdout.write(jsonResult(result))
   if (result.status !== 'pass') process.exitCode = 3
@@ -584,7 +633,16 @@ async function commandLicenseActivate(options) {
     activationDir,
     purpose: 'install',
   })
-  process.stdout.write(jsonResult({ status: 'pass', ...activated, authorization }))
+  process.stdout.write(jsonResult({
+    status: 'pass',
+    ...activated,
+    authorization,
+    platformBinding: {
+      status: 'not_verified',
+      reason: 'static_license_activation_only',
+      proofCommand: 'yhtctl license refresh',
+    },
+  }))
 }
 
 async function commandLicenseStatus(options) {
@@ -598,7 +656,15 @@ async function commandLicenseStatus(options) {
     activationDir: activationDirOption(options),
     purpose: String(options.purpose || 'runtime'),
   })
-  process.stdout.write(jsonResult({ status: authorization.state === 'restricted' ? 'fail' : 'pass', authorization }))
+  process.stdout.write(jsonResult({
+    status: authorization.state === 'restricted' ? 'fail' : 'pass',
+    authorization,
+    platformBinding: {
+      status: authorization.leaseState === 'active' ? 'cached_lease_present' : 'not_verified',
+      reason: 'local_status_does_not_prove_current_control_plane_binding',
+      proofCommand: 'yhtctl license refresh',
+    },
+  }))
   if (authorization.state === 'restricted') process.exitCode = 4
 }
 
@@ -634,6 +700,56 @@ async function commandManifest(options) {
   process.stdout.write(jsonResult(result))
 }
 
+function sessionRootOption(options) {
+  return options['state-root'] ? path.resolve(String(options['state-root'])) : undefined
+}
+
+async function commandSessionCreate(options) {
+  const config = options.answers ? readJson(path.resolve(String(options.answers))) : {}
+  const result = createInstallerSession({
+    root: sessionRootOption(options),
+    packageRoot: options['package-root'] ? path.resolve(String(options['package-root'])) : (process.env.YHT_INSTALLER_ROOT || path.resolve(cliRoot, '..', '..')),
+    mode: String(options.mode || 'quick'),
+    platform: String(options.platform || process.platform),
+    config,
+    createdBy: 'cli',
+  })
+  process.stdout.write(jsonResult(result))
+}
+
+async function commandSessionShow(options) {
+  process.stdout.write(jsonResult(publicInstallerSession({ root: sessionRootOption(options), id: String(options.id || '') })))
+}
+
+async function commandSessionAction(options) {
+  const result = await runInstallerAction({
+    root: sessionRootOption(options),
+    id: String(options.id || ''),
+    action: String(options.action || ''),
+    dryRun: Boolean(options['dry-run']),
+  })
+  process.stdout.write(jsonResult(result))
+}
+
+async function commandSessionSecretsFromEnv(options) {
+  const refs = readYaml(requireOption(options, 'refs'))
+  const secrets = {}
+  for (const [id, descriptor] of Object.entries(refs.refs || {})) {
+    if (descriptor.provider !== 'env' || !descriptor.key || !process.env[descriptor.key]) continue
+    secrets[id] = process.env[descriptor.key]
+  }
+  process.stdout.write(jsonResult(storeInstallerSecrets({ root: sessionRootOption(options), id: String(options.id || ''), secrets })))
+}
+
+async function commandSessionServe(options) {
+  const started = await startInstallerServer({
+    port: Number(options.port || 0),
+    stateRoot: sessionRootOption(options),
+    packageRoot: options['package-root'] ? path.resolve(String(options['package-root'])) : (process.env.YHT_INSTALLER_ROOT || path.resolve(cliRoot, '..', '..')),
+  })
+  process.stdout.write(jsonResult({ status: 'pass', url: started.url, port: started.port }))
+}
+
 async function main() {
   const { positionals, options } = parseArgs(process.argv.slice(2))
   if (!positionals.length || options.help || positionals[0] === 'help') {
@@ -641,9 +757,15 @@ async function main() {
     return
   }
   const [command, subcommand, third] = positionals
+  if (command === 'contract') {
+    const output = await dispatchContractCommand(positionals.slice(1), options)
+    process.stdout.write(output.help || jsonResult(output))
+    return
+  }
   if (command === 'doctor') return commandDoctor(options)
   if (command === 'prepare') return commandPrepare(options)
   if (command === 'config' && subcommand === 'init') return commandConfigInit(options)
+  if (command === 'config' && subcommand === 'checklist') return commandChecklist(options)
   if (command === 'config' && subcommand === 'validate') return commandValidate(options)
   if (command === 'config' && subcommand === 'plan') return commandPlan(options)
   if (command === 'config' && subcommand === 'render') return commandRender(options)
@@ -661,6 +783,11 @@ async function main() {
   if (command === 'verify' || command === 'evidence') return commandStatus(options, true)
   if (command === 'backup') return commandBackup(options)
   if (command === 'rollback') return commandRollback(options)
+  if (command === 'session' && subcommand === 'create') return commandSessionCreate(options)
+  if (command === 'session' && subcommand === 'show') return commandSessionShow(options)
+  if (command === 'session' && subcommand === 'action') return commandSessionAction(options)
+  if (command === 'session' && subcommand === 'secrets-from-env') return commandSessionSecretsFromEnv(options)
+  if (command === 'session' && subcommand === 'serve') return commandSessionServe(options)
   if (command === 'version') return commandVersion(options)
   if (command === 'manifest') return commandManifest(options)
   throw new YhtError(`Unknown command: ${positionals.join(' ')}`, { code: 'UNKNOWN_COMMAND' })

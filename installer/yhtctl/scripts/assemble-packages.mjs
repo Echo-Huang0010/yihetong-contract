@@ -86,7 +86,7 @@ function lockPackages(repoRoot, lockPaths, scope) {
   for (const relative of lockPaths) {
     const lock = readJson(path.join(repoRoot, ...relative.split('/')))
     for (const [location, descriptor] of Object.entries(lock.packages || {})) {
-      if (!location.startsWith('node_modules/') || !descriptor.version) continue
+      if (!location.startsWith('node_modules/') || !descriptor.version || descriptor.dev === true) continue
       const name = descriptor.name || location.replace(/^node_modules\//, '')
       packages.set(`${name}@${descriptor.version}`, {
         SPDXID: `SPDXRef-Package-${sha256(`${name}@${descriptor.version}`).slice(0, 16)}`,
@@ -103,6 +103,27 @@ function lockPackages(repoRoot, lockPaths, scope) {
     }
   }
   return [...packages.values()].sort((a, b) => a.name.localeCompare(b.name) || a.versionInfo.localeCompare(b.versionInfo))
+}
+
+function prunePackagedNodeModules(toolRoot) {
+  const modulesRoot = path.join(toolRoot, 'node_modules')
+  if (!existsSync(modulesRoot)) {
+    throw new YhtError('yhtctl runtime dependencies are missing; run npm ci before package assembly', {
+      code: 'PACKAGE_INPUT_MISSING',
+    })
+  }
+  const lock = readJson(path.join(toolRoot, 'package-lock.json'))
+  const developmentLocations = Object.entries(lock.packages || {})
+    .filter(([location, descriptor]) => location.startsWith('node_modules/') && descriptor.dev === true)
+    .map(([location]) => location)
+    .sort((left, right) => right.length - left.length)
+  for (const location of developmentLocations) {
+    rmSync(path.join(toolRoot, ...location.split('/')), { recursive: true, force: true })
+  }
+  for (const relative of walk(modulesRoot)) {
+    if (relative.toLowerCase().endsWith('.map')) rmSync(path.join(modulesRoot, ...relative.split('/')), { force: true })
+  }
+  rmSync(path.join(modulesRoot, '.package-lock.json'), { force: true })
 }
 
 function javaPackagesFromSpringBootJar(jarPath) {
@@ -302,7 +323,7 @@ function writeDatabaseBundles(repoRoot, databaseRoot) {
   )
 }
 
-function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sourceVersion, edition, officialTrustBundlePath, windowsLauncherPath, windowsNodePath }) {
+function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sourceVersion, edition, officialTrustBundlePath, wizardDistPath, contractPluginPath, windowsLauncherPath, windowsNodePath }) {
   const community = edition === 'community'
   const packageKind = community ? 'community-installer' : 'generic-installer'
   const packageName = community ? 'yihetong-community-installer' : 'yihetong-installer'
@@ -313,6 +334,7 @@ function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sou
   copyRequired(path.join(repoRoot, 'tools', 'yhtctl'), path.join(root, 'tools', 'yhtctl'))
   rmSync(path.join(root, 'tools', 'yhtctl', 'test'), { recursive: true, force: true })
   rmSync(path.join(root, 'tools', 'yhtctl', 'scripts'), { recursive: true, force: true })
+  prunePackagedNodeModules(path.join(root, 'tools', 'yhtctl'))
   for (const generated of [
     ['node_modules', '.bin'],
     ['node_modules', '.pnpm'],
@@ -324,6 +346,12 @@ function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sou
   ]) {
     rmSync(path.join(root, 'tools', 'yhtctl', ...generated), { recursive: true, force: true })
   }
+  const wizardEntry = path.join(wizardDistPath, 'index.html')
+  if (!existsSync(wizardEntry) || !statSync(wizardEntry).isFile()) {
+    throw new YhtError(`Built installer wizard entry is missing: ${wizardEntry}`, { code: 'WIZARD_BUILD_INPUT_MISSING' })
+  }
+  rmSync(path.join(root, 'tools', 'yhtctl', 'wizard', 'dist'), { recursive: true, force: true })
+  copyRequired(wizardDistPath, path.join(root, 'tools', 'yhtctl', 'wizard', 'dist'))
   copyRequired(path.join(repoRoot, 'deploy', 'customer-profile'), path.join(root, 'deploy', 'customer-profile'))
   rmSync(path.join(root, 'deploy', 'customer-profile', 'profiles'), { recursive: true, force: true })
   copyRequired(path.join(repoRoot, 'deploy', 'community'), path.join(root, 'deploy', 'community'))
@@ -346,6 +374,11 @@ function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sou
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'PACKAGE_LAYOUT.md'), path.join(root, 'docs', 'PACKAGE_LAYOUT.md'))
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'CONFIGURATION_ORDER.md'), path.join(root, 'docs', 'CONFIGURATION_ORDER.md'))
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'SMOKE_PATHS.json'), path.join(root, 'docs', 'SMOKE_PATHS.json'))
+  copyRequired(contractPluginPath, path.join(root, 'plugins', 'yihetong-contract.zip'))
+  copyRequired(
+    path.join(repoRoot, 'customer-delivery', 'docs', '一合通合同插件安装与验收.md'),
+    path.join(root, 'docs', 'customer', '一合通合同插件安装与验收.md'),
+  )
   for (const extension of ['md', 'docx', 'pdf']) {
     copyRequired(
       path.join(repoRoot, 'customer-delivery', 'docs', `系统部署手册.${extension}`),
@@ -509,6 +542,12 @@ async function main() {
   if (edition === 'commercial' && !officialTrustBundlePath) throw new YhtError('Commercial packaging requires --official-trust-bundle', { code: 'OPTION_REQUIRED' })
   if (edition === 'community' && officialTrustBundlePath) throw new YhtError('Community packaging must not receive or embed a commercial trust bundle', { code: 'COMMUNITY_TRUST_INPUT_FORBIDDEN' })
   if (edition === 'community' && options['profile-root']) throw new YhtError('Community release packaging must not embed a customer profile', { code: 'COMMUNITY_PROFILE_INPUT_FORBIDDEN' })
+  const wizardDistPath = options['wizard-dist']
+    ? path.resolve(String(options['wizard-dist']))
+    : path.join(repoRoot, 'tools', 'yhtctl', 'wizard', 'dist')
+  const contractPluginPath = options['contract-plugin']
+    ? path.resolve(String(options['contract-plugin']))
+    : path.join(outputRoot, 'contract-plugin', 'yihetong-contract.zip')
   if (!/^[0-9A-Za-z][0-9A-Za-z._-]{2,63}$/.test(version)) throw new YhtError('Invalid --version', { code: 'VERSION_INVALID' })
   if (!/^[0-9a-f]{40}$/.test(sourceVersion)) throw new YhtError('--source-version must be a full Git commit', { code: 'SOURCE_VERSION_INVALID' })
   ensureDir(outputRoot)
@@ -520,6 +559,8 @@ async function main() {
     sourceVersion,
     edition,
     officialTrustBundlePath,
+    wizardDistPath,
+    contractPluginPath,
     windowsLauncherPath: options['windows-launcher'] ? path.resolve(String(options['windows-launcher'])) : null,
     windowsNodePath: options['windows-node'] ? path.resolve(String(options['windows-node'])) : null,
   })

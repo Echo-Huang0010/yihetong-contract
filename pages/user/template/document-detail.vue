@@ -55,12 +55,14 @@
 <script>
 import { processRichText } from '@/utils/richText.js';
 import { getDocumentDetail, getDocumentDownloadUrl } from '@/api/content.js';
+import { documentFileType, downloadDocumentFile, openDocumentFile } from '@/utils/document-file.js';
 
 export default {
   data() {
     return {
       id: '',
       loading: false,
+      downloading: false,
       documentData: {
         title: '',
         summary: '',
@@ -134,46 +136,34 @@ export default {
       return url;
     },
     async downloadDocument() {
+      if (this.downloading) return;
+      this.downloading = true;
+      // Reserve the browser window during the click, before awaiting authorization.
+      let downloadWindow;
+      // #ifdef H5
+      downloadWindow = window.open('about:blank', '_blank');
+      if (downloadWindow) downloadWindow.opener = null;
+      // #endif
       uni.showLoading({ title: '文档下载中...' });
+      let failureMessage = '';
       try {
         const downloadUrl = await this.resolveDownloadUrl();
         // #ifdef H5
-        if (typeof window !== 'undefined') {
-          window.open(downloadUrl, '_blank');
-        }
+        if (!downloadWindow) throw new Error('浏览器阻止了下载窗口，请允许弹出窗口或使用下载链接');
+        downloadWindow.location.replace(downloadUrl);
         // #endif
         // #ifndef H5
-        await new Promise((resolve, reject) => {
-          uni.downloadFile({
-            url: downloadUrl,
-            success: (res) => {
-              if (res.statusCode !== 200) {
-                reject(new Error('下载文档失败'));
-                return;
-              }
-              uni.saveFile({
-                tempFilePath: res.tempFilePath,
-                success: (saveRes) => {
-                  uni.openDocument({
-                    filePath: saveRes.savedFilePath,
-                    showMenu: true,
-                    success: resolve,
-                    fail: reject
-                  });
-                },
-                fail: reject
-              });
-            },
-            fail: reject
-          });
-        });
+        const filePath = await downloadDocumentFile(downloadUrl);
+        await openDocumentFile(filePath, documentFileType(downloadUrl, this.documentData.fileUrl || this.documentData.title));
         // #endif
       } catch (error) {
-        console.error('下载文书失败:', error);
-        uni.showToast({ title: error.message || '文书暂不可下载，请稍后重试', icon: 'none' });
+        if (downloadWindow) downloadWindow.close();
+        failureMessage = (error && error.message) || '文书暂不可下载，请稍后重试';
       } finally {
         uni.hideLoading();
+        this.downloading = false;
       }
+      if (failureMessage) uni.showToast({ title: failureMessage, icon: 'none' });
     },
     
     // 跳转到我的文书页面
@@ -193,7 +183,7 @@ export default {
           fail: () => uni.showToast({ title: '复制链接失败', icon: 'none' })
         });
       } catch (error) {
-        uni.showToast({ title: error.message || '文书暂不可下载，请稍后重试', icon: 'none' });
+        uni.showToast({ title: (error && error.message) || '文书暂不可下载，请稍后重试', icon: 'none' });
       }
     },
     

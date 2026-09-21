@@ -1,0 +1,10 @@
+interface:
+  display_name: "一合通合同办理"
+  short_description: "安全登录、选主体、查额度、预览确认、发起与查询合同"
+  default_prompt: "使用 $yihetong-contract 通过共享 yhtctl/MCP 核心办理合同；先脱敏预览，等我明确确认后才能发起。"
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "yihetong-contract"
+      description: "一合通合同 stdio MCP server"
+      transport: "stdio"

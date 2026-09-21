@@ -1,78 +1,572 @@
 {
-  "schema": "contract-pro-public-origin-inventory-v3",
-  "generated_at": "2026-09-02T19:20:00+08:00",
-  "components": [
+  "schema": "yihetong-public-origin-inventory-v2",
+  "generated_at": "2026-09-22T00:00:00+08:00",
+  "origins": [
     {
-      "id": "mini-h5",
-      "lockfile": "package-lock.json",
-      "packages": 30,
-      "sha256": "500be6135ef76d8f28217e192295d5b354d38dc6825c0e56961f41d028f6e4d5"
+      "host": "127.0.0.1",
+      "classification": "local_runtime",
+      "files": [
+        "frontends/pc/src/views/contract/templates/index.vue",
+        "frontends/pc/src/views/user/recharge/index.vue",
+        "frontends/website/tests/site-config.test.mts",
+        "installer/yhtctl/lib/contract-client.mjs",
+        "installer/yhtctl/lib/installation.mjs",
+        "installer/yhtctl/lib/render.mjs",
+        "installer/yhtctl/mcp/secure-interaction.mjs"
+      ]
     },
     {
-      "id": "pc-user",
-      "lockfile": "frontends/pc/package-lock.json",
-      "packages": 1669,
-      "sha256": "10396bf878a797c5b0386451328ecf92c7957d605f2c1ff40915fcb2391626a4"
+      "host": "admin.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
     },
     {
-      "id": "official-website",
-      "lockfile": "frontends/website/package-lock.json",
-      "packages": 529,
-      "sha256": "99ff1b64aaee5ddb68459045f28c8be49d512c085ffbf1fce898a6ac9b0b1702"
+      "host": "api.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "config/net.config.js",
+        "deploy/customer-profile/template/customer-profile.yaml",
+        "pages/user/company/addSeal.vue",
+        "pages/user/company/companySeal.vue"
+      ]
     },
     {
-      "id": "installer-cli",
-      "lockfile": "installer/yhtctl/package-lock.json",
-      "packages": 7,
-      "sha256": "77bc5534be37e12166c917196c6366c59de6b94011d038527bd981606dc20885"
+      "host": "arco.design",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/config/plugin/arcoResolver.ts",
+        "frontends/pc/src/hooks/responsive.ts"
+      ]
     },
     {
-      "id": "installer-wizard",
-      "lockfile": "installer/yhtctl/wizard/package-lock.json",
-      "packages": 49,
-      "sha256": "a1dc867017940fac3b8f1e071acb9a18b57a8894efc06d018aa1687fef0f3d79"
-    }
-  ],
-  "dependency_summary": {
-    "lockfile_entries": 2284,
-    "lockfile_unique_packages": 1747,
-    "lockfile_package_metadata_missing_license": 1531,
-    "vendored_components": 12,
-    "vendored_components_license_noassertion": 11,
-    "sbom_packages": 1747
-  },
-  "vendored_component_inventory": "COMPONENT_SOURCE_MANIFEST.json#vendored_components",
-  "asset_origins": [
+      "host": "ask.dcloud.net.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "uni_modules/uni-icons/changelog.md",
+        "uni_modules/uni-load-more/changelog.md",
+        "uni_modules/uni-popup/changelog.md",
+        "uni_modules/uni-tag/changelog.md",
+        "uni_modules/uni-transition/changelog.md"
+      ]
+    },
     {
-      "host": "yeeco.oss-cn-chengdu.aliyuncs.com",
-      "classification": "first_party_authorized_public_oss",
-      "usage": "README visuals, historical screenshots, installer and checksums"
+      "host": "assets.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "configured.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "developer.mozilla.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json"
+      ]
+    },
+    {
+      "host": "echarts.apache.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/src/hooks/chart-option.ts"
+      ]
     },
     {
       "host": "esign.yi-types.com",
-      "classification": "first_party_product_entry",
-      "usage": "website, H5 and Mini QR"
+      "classification": "required_non_secret_public_product_origin",
+      "files": [
+        "contract-plugin/skills/yihetong-contract/SKILL.md",
+        "contract-plugin/skills/yihetong-contract/references/host-setup.md",
+        "docs/CONTRACT_PLUGIN.md",
+        "installer/yhtctl/lib/contract-cli.mjs",
+        "installer/yhtctl/lib/contract-connection-profile.mjs",
+        "installer/yhtctl/scripts/assemble-contract-workbuddy.mjs",
+        "installer/yhtctl/workbuddy/QUICK_START.md"
+      ]
     },
     {
-      "host": "esign-pc-admin.yi-types.com",
-      "classification": "first_party_product_entry",
-      "usage": "PC demo"
+      "host": "eslint.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json"
+      ]
     },
     {
-      "host": "esign-manage-admin.yi-types.com",
-      "classification": "first_party_isolated_demo",
-      "usage": "package validation management demo"
+      "host": "example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "SBOM.spdx.json"
+      ]
+    },
+    {
+      "host": "ext.dcloud.net.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "uni_modules/Sansnn-uQRCode/js_sdk/uqrcode/uqrcode.js",
+        "uni_modules/uni-datetime-picker/components/uni-datetime-picker/calendar.vue",
+        "uni_modules/uni-datetime-picker/components/uni-datetime-picker/time-picker.vue",
+        "uni_modules/uni-datetime-picker/components/uni-datetime-picker/uni-datetime-picker.vue",
+        "uni_modules/uni-icons/components/uni-icons/uni-icons.vue",
+        "uni_modules/uni-load-more/components/uni-load-more/uni-load-more.vue",
+        "uni_modules/uni-popup/components/uni-popup-dialog/uni-popup-dialog.vue",
+        "uni_modules/uni-popup/components/uni-popup-message/uni-popup-message.vue",
+        "uni_modules/uni-popup/components/uni-popup/uni-popup.vue",
+        "uni_modules/uni-tag/components/uni-tag/uni-tag.vue",
+        "uni_modules/uni-transition/components/uni-transition/uni-transition.vue"
+      ]
+    },
+    {
+      "host": "fallback.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "feross.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json"
+      ]
+    },
+    {
+      "host": "git.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "gitee.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "github.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "COMPONENT_SOURCE_MANIFEST.json",
+        "SBOM.spdx.json",
+        "frontends/pc/.eslintrc.js",
+        "frontends/pc/components.d.ts",
+        "frontends/pc/config/plugin/arcoResolver.ts",
+        "frontends/pc/config/plugin/compress.ts",
+        "frontends/pc/config/plugin/imagemin.ts",
+        "frontends/pc/config/plugin/styleImport.ts",
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json",
+        "frontends/website/tests/site-config.test.mts",
+        "installer/yhtctl/package-lock.json",
+        "installer/yhtctl/wizard/package-lock.json",
+        "package-lock.json",
+        "uni_modules/Sansnn-uQRCode/changelog.md",
+        "uni_modules/Sansnn-uQRCode/js_sdk/uqrcode/uqrcode.js",
+        "uni_modules/Sansnn-uQRCode/package.json",
+        "uni_modules/shmily-drag-image/package.json",
+        "uni_modules/uni-datetime-picker/package.json",
+        "uni_modules/uni-icons/package.json",
+        "uni_modules/uni-load-more/package.json",
+        "uni_modules/uni-popup/package.json",
+        "uni_modules/uni-scss/package.json",
+        "uni_modules/uni-tag/package.json",
+        "uni_modules/uni-transition/package.json"
+      ]
+    },
+    {
+      "host": "gongbao.court.gov.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "contract-plugin/skills/yihetong-contract-review/references/legal-sources.md"
+      ]
+    },
+    {
+      "host": "h5.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/home.html",
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "h5.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml"
+      ]
+    },
+    {
+      "host": "json-schema.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "deploy/customer-profile/customer-profile.schema.json"
+      ]
+    },
+    {
+      "host": "license.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml",
+        "installer/yhtctl/lib/config-init.mjs"
+      ]
+    },
+    {
+      "host": "localhost",
+      "classification": "local_runtime",
+      "files": [
+        "installer/yhtctl/lib/installer-session-runner.mjs"
+      ]
+    },
+    {
+      "host": "manage.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "manage.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml"
+      ]
+    },
+    {
+      "host": "nextjs.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/next-env.d.ts"
+      ]
+    },
+    {
+      "host": "openapi.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "openapi.yi-types.com",
+      "classification": "required_non_secret_public_product_origin",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "opencollective.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json",
+        "installer/yhtctl/package-lock.json",
+        "installer/yhtctl/wizard/package-lock.json"
+      ]
+    },
+    {
+      "host": "paulmillr.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json"
+      ]
+    },
+    {
+      "host": "paypal.me",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json"
+      ]
+    },
+    {
+      "host": "polar.sh",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/package-lock.json"
+      ]
+    },
+    {
+      "host": "registry.npmjs.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "SBOM.spdx.json",
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json",
+        "installer/yhtctl/package-lock.json",
+        "installer/yhtctl/wizard/package-lock.json",
+        "package-lock.json"
+      ]
+    },
+    {
+      "host": "registry.npmmirror.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "SBOM.spdx.json",
+        "frontends/pc/package-lock.json"
+      ]
+    },
+    {
+      "host": "res.wx.qq.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/home.html"
+      ]
+    },
+    {
+      "host": "resource.yi-types.com",
+      "classification": "required_non_secret_public_product_origin",
+      "files": [
+        "components/tabbar/tabbar.vue",
+        "config/setting.js",
+        "pages/ai/index.vue",
+        "pages/ai/report/index.vue",
+        "pages/content/index.vue",
+        "pages/content/selected.vue",
+        "pages/content/service-detail.vue",
+        "pages/contract/audit/index.vue",
+        "pages/contract/sign/components/Signatories.vue",
+        "pages/contract/sign/index.vue",
+        "pages/home/components/banner.vue",
+        "pages/home/components/contractCard.vue",
+        "pages/home/index.vue",
+        "pages/user/agent/apply.vue",
+        "pages/user/contract-statistics.vue",
+        "pages/user/file/aiGenerate.vue",
+        "pages/user/index.vue",
+        "pages/user/invite/commission-records.vue",
+        "pages/user/invite/index.vue",
+        "pages/user/invite/lower-users.vue",
+        "pages/user/invite/share-records.vue",
+        "pages/user/invite/transaction.vue",
+        "pages/user/package/buy.vue",
+        "pages/user/template/document-detail.vue",
+        "pages/user/template/my-documents.vue"
+      ]
+    },
+    {
+      "host": "sample-assets.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml"
+      ]
+    },
+    {
+      "host": "sample-private.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml"
+      ]
+    },
+    {
+      "host": "sbom.yihetong.invalid",
+      "classification": "third_party_review_required",
+      "files": [
+        "installer/yhtctl/scripts/assemble-packages.mjs"
+      ]
+    },
+    {
+      "host": "schema.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/app/layout.tsx"
+      ]
+    },
+    {
+      "host": "schemas.yihetong.local",
+      "classification": "third_party_review_required",
+      "files": [
+        "deploy/customer-profile/customer-profile.schema.json"
+      ]
+    },
+    {
+      "host": "sign.customer-a.example",
+      "classification": "third_party_review_required",
+      "files": [
+        "contract-plugin/skills/yihetong-contract/references/connection-profile.example.json"
+      ]
+    },
+    {
+      "host": "sign.customer-b.example",
+      "classification": "third_party_review_required",
+      "files": [
+        "contract-plugin/skills/yihetong-contract/references/connection-profile.example.json"
+      ]
     },
     {
       "host": "smart.yi-types.com",
-      "classification": "first_party_complete_product_entry",
-      "usage": "complete product portal"
+      "classification": "required_non_secret_public_product_origin",
+      "files": [
+        "COMMERCIAL-LICENSE.md"
+      ]
+    },
+    {
+      "host": "tidelift.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json",
+        "installer/yhtctl/wizard/package-lock.json"
+      ]
+    },
+    {
+      "host": "ui.shadcn.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/components.json"
+      ]
+    },
+    {
+      "host": "uniapp.dcloud.io",
+      "classification": "third_party_review_required",
+      "files": [
+        "uni_modules/uni-datetime-picker/changelog.md",
+        "uni_modules/uni-icons/changelog.md",
+        "uni_modules/uni-load-more/changelog.md",
+        "uni_modules/uni-popup/changelog.md",
+        "uni_modules/uni-tag/changelog.md",
+        "uni_modules/uni-transition/changelog.md"
+      ]
+    },
+    {
+      "host": "uqrcode.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "uni_modules/Sansnn-uQRCode/changelog.md"
+      ]
+    },
+    {
+      "host": "user.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/tests/site-config.test.mts"
+      ]
+    },
+    {
+      "host": "user.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml"
+      ]
+    },
+    {
+      "host": "v8.dev",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json"
+      ]
+    },
+    {
+      "host": "view.officeapps.live.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/src/customComponents/operationPop/index.vue"
+      ]
+    },
+    {
+      "host": "wb.flk.npc.gov.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "contract-plugin/skills/yihetong-contract-review/references/legal-sources.md"
+      ]
+    },
+    {
+      "host": "www.apache.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "uni_modules/Sansnn-uQRCode/LICENSE.md",
+        "uni_modules/Sansnn-uQRCode/js_sdk/uqrcode/uqrcode.js"
+      ]
+    },
+    {
+      "host": "www.arco.design",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/src/mock/user.ts"
+      ]
+    },
+    {
+      "host": "www.court.gov.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "contract-plugin/skills/yihetong-contract-review/references/legal-sources.md"
+      ]
+    },
+    {
+      "host": "www.example.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/website/app/layout.tsx",
+        "frontends/website/app/robots.ts",
+        "frontends/website/app/sitemap.ts"
+      ]
+    },
+    {
+      "host": "www.example.invalid",
+      "classification": "placeholder",
+      "files": [
+        "deploy/customer-profile/template/customer-profile.yaml"
+      ]
+    },
+    {
+      "host": "www.npc.gov.cn",
+      "classification": "third_party_review_required",
+      "files": [
+        "contract-plugin/skills/yihetong-contract-review/references/legal-sources.md"
+      ]
+    },
+    {
+      "host": "www.npmjs.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "uni_modules/Sansnn-uQRCode/js_sdk/uqrcode/uqrcode.js",
+        "uni_modules/Sansnn-uQRCode/package.json",
+        "uni_modules/uni-datetime-picker/package.json",
+        "uni_modules/uni-icons/package.json",
+        "uni_modules/uni-load-more/package.json",
+        "uni_modules/uni-popup/package.json",
+        "uni_modules/uni-scss/package.json",
+        "uni_modules/uni-tag/package.json",
+        "uni_modules/uni-transition/package.json"
+      ]
+    },
+    {
+      "host": "www.patreon.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/package-lock.json",
+        "frontends/website/package-lock.json"
+      ]
+    },
+    {
+      "host": "www.w3.org",
+      "classification": "third_party_review_required",
+      "files": [
+        "frontends/pc/src/views/login/components/form-pass.vue"
+      ]
+    },
+    {
+      "host": "yeeco.oss-cn-chengdu.aliyuncs.com",
+      "classification": "third_party_review_required",
+      "files": [
+        "COMPONENT_SOURCE_MANIFEST.json",
+        "docs/INSTALLATION.md"
+      ]
     }
-  ],
-  "exclusions": [
-    "production credentials",
-    "customer data",
-    "server source",
-    "management-console source"
   ]
 }

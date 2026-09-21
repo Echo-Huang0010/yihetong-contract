@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
-import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { chmodSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseDocument } from 'yaml'
@@ -88,10 +88,15 @@ export function ensureDir(dirPath, mode = 0o750) {
 
 export function atomicWrite(filePath, content, mode = 0o640) {
   ensureDir(path.dirname(filePath))
-  const tempPath = `${filePath}.tmp-${process.pid}`
-  writeFileSync(tempPath, content, { encoding: 'utf8', mode })
-  chmodSync(tempPath, mode)
-  renameSync(tempPath, filePath)
+  const tempPath = `${filePath}.tmp-${process.pid}-${randomUUID()}`
+  try {
+    writeFileSync(tempPath, content, { encoding: 'utf8', mode })
+    chmodSync(tempPath, mode)
+    renameSync(tempPath, filePath)
+  } catch (error) {
+    try { rmSync(tempPath, { force: true }) } catch {}
+    throw error
+  }
 }
 
 export function canonicalize(value) {

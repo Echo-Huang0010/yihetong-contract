@@ -10,7 +10,8 @@ import {
 } from '@/api/login.js';
 import {
   getBrandConfig,
-  getClientConfig
+  getClientConfig,
+  getOpenPlatformLicenseStatus
 } from '@/api/brand-config.js';
 import runtimeConfig from '@/config/index.js';
 import setting from '@/config/setting.js';
@@ -93,6 +94,20 @@ function safeGetStorage(key, fallback = '') {
   return fallback;
 }
 
+function clearAccountStorage() {
+  const keys = ['phone', 'pending_sign_contract_id', 'auth_waiting', 'auth_poll_time',
+    'auth_contract_id', 'auth_origin_type', 'selected_company_info', 'signing', 'refresh', 'contractType'];
+  try {
+    const storedKeys = (uni.getStorageInfoSync().keys || []);
+    storedKeys.filter(key => /^(auth_success_|pending_company_auth_)/.test(key)).forEach(key => keys.push(key));
+  } catch (error) { /* Older runtimes can still clear known account keys. */ }
+  keys.forEach(key => uni.removeStorageSync(key));
+  if (typeof getApp === 'function') {
+    const app = getApp();
+    if (app && app.globalData) delete app.globalData.tempFileInfo;
+  }
+}
+
 function normalizeBrandConfig(data) {
   const source = data || {};
   const appName = normalizeBrandName(source.projectName || source.appName, setting.appName);
@@ -138,6 +153,7 @@ const store = new Vuex.Store({
     token: safeGetStorage('token', ''),
     brandConfig: normalizeBrandConfig(safeGetStorage('brandConfig', null)),
     clientConfig: safeGetStorage('clientConfig', {}),
+    licenseStatus: null,
   },
   getters: {
     getUserInfo(state) {
@@ -146,7 +162,19 @@ const store = new Vuex.Store({
   },
   mutations: {
     setToken(state, token) {
+      if (state.token !== token) {
+        if (state.token) clearAccountStorage();
+        state.userInfo = '';
+        state.licenseStatus = null;
+      }
       state.token = token;
+    },
+    clearSession(state) {
+      state.token = '';
+      state.userInfo = '';
+      state.licenseStatus = null;
+      uni.removeStorageSync('token');
+      clearAccountStorage();
     },
     setUserInfo(state, info) {
       state.userInfo = info;
@@ -160,6 +188,9 @@ const store = new Vuex.Store({
       state.clientConfig = config || {};
       runtimeConfig.applyClientRuntimeConfig(state.clientConfig);
       uni.setStorageSync('clientConfig', state.clientConfig);
+    },
+    setLicenseStatus(state, status) {
+      state.licenseStatus = status;
     },
   },
   actions: {
@@ -202,10 +233,14 @@ const store = new Vuex.Store({
       });
     },
     uinfo({
-      commit
+      commit,
+      state
     }, options = {}) {
       const silent = options.silent !== false;
+      const requestedToken = state.token;
+      if (!requestedToken) return Promise.resolve(null);
       return info({ silent }).then(res => {
+        if (state.token !== requestedToken) return null;
         commit('setUserInfo', res);
         return res;
       }).catch(err => {
@@ -244,6 +279,25 @@ const store = new Vuex.Store({
           // Keep the static or explicit bootstrap endpoint when refresh fails.
           // Reapplying a cached apiBaseUrl here can strand the app on an old LAN.
           return safeGetStorage('clientConfig', {});
+        });
+    },
+    fetchLicenseStatus({
+      commit,
+      state
+    }) {
+      if (!state.token) {
+        commit('setLicenseStatus', null);
+        return Promise.resolve(null);
+      }
+      const requestedToken = state.token;
+      return getOpenPlatformLicenseStatus({ silent: true })
+        .then(res => {
+          if (state.token !== requestedToken) return null;
+          commit('setLicenseStatus', res);
+          return res;
+        })
+        .catch(() => {
+          if (state.token === requestedToken) commit('setLicenseStatus', null);
         });
     },
   },

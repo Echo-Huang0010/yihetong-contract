@@ -1,0 +1,6 @@
+interface:
+  display_name: "一合通合同风险审查"
+  short_description: "面向中国大陆商事合同的要点提炼、风险分级与签署前待确认问题审查"
+  default_prompt: "使用 $yihetong-contract-review 审查这份合同并提炼签署前要点。"
+policy:
+  allow_implicit_invocation: true
