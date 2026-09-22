@@ -15,8 +15,8 @@ Community source code is licensed under `AGPL-3.0-only`, except for third-party 
 - Open intelligent platform / complete product: <https://smart.yi-types.com/>
 - Product video: <https://yihetong.yi-types.com/media/yihetong-promo-master-16x9.mp4>
 - Video cover: <https://yihetong.yi-types.com/media/yihetong-promo-master-cover-16x9.png>
-- Community installer 2.0.1-r6: <https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/yihetong-community-installer-2.0.1-r6-installer-20260922.zip>
-- Contract Plugin 2.2.2: <https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/yihetong-contract.zip>
-- Checksums: <https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r6-installer-20260922/PACKAGE_SHA256SUMS.txt>
+- Community installer 2.0.1-r7: <https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip>
+- Contract Plugin 2.2.2: <https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-contract.zip>
+- Checksums: <https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/PACKAGE_SHA256SUMS.txt>
 
 The community installer does not require a License or Lease and keeps formal signing disabled. Commercial authorization and formal issuance remain in a separate controlled delivery channel.

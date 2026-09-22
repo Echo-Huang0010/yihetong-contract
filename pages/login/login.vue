@@ -14,8 +14,18 @@
 
     <view class="brand-panel">
       <view class="brand-logo">
-        <text class="brand-logo-fallback">签</text>
-        <image class="brand-logo-image" :src="loginLogo" mode="aspectFit" />
+        <text v-if="loginLogoVisibility.showFallback" class="brand-logo-fallback">签</text>
+        <image
+          v-if="loginLogoVisibility.showImage"
+          :key="loginLogoState.source"
+          class="brand-logo-image"
+          :class="{ 'brand-logo-image--ready': loginLogoVisibility.imageReady }"
+          :src="loginLogoState.source"
+          :data-logo-source="loginLogoState.source"
+          mode="aspectFit"
+          @load="handleLoginLogoLoad"
+          @error="handleLoginLogoError"
+        />
       </view>
       <text class="brand-name">{{ displayAppName }}</text>
       <text class="brand-desc">电子合同签署与管理平台</text>
@@ -140,6 +150,13 @@ import { login, getCode, getSmsLoginChallenge, loginBySms, appletsLogin, bind } 
 import checkBox from './checkBox.vue';
 import wxPrivacy from '@/components/wxPrivacy/index.vue';
 import setting from '@/config/setting.js';
+import {
+  createBrandLogoState,
+  getBrandLogoVisibility,
+  markBrandLogoFailed,
+  markBrandLogoLoaded,
+  syncBrandLogoSource,
+} from '@/utils/brand-logo-state.js';
 
 function errorMessage(error, fallback) {
   if (typeof error === 'string') return error;
@@ -200,6 +217,7 @@ export default {
       tid:'',
       uid:'',
       privacyAuthorized: false,
+      loginLogoState: createBrandLogoState(),
     };
   },
   computed: {
@@ -213,6 +231,9 @@ export default {
     loginLogo() {
       return this.activeSetting.logoIcon || this.activeSetting.logo || this.activeSetting.logoSquare || this.setting.logoIcon;
     },
+    loginLogoVisibility() {
+      return getBrandLogoVisibility(this.loginLogoState);
+    },
     loginBackground() {
       return this.activeSetting.loginBackground || this.setting.loginBackground;
     },
@@ -221,6 +242,14 @@ export default {
     },
     codeButtonText() {
       return this.codeCountdown > 0 ? `${this.codeCountdown}s 后重试` : '获取验证码';
+    },
+  },
+  watch: {
+    loginLogo: {
+      immediate: true,
+      handler(source) {
+        syncBrandLogoSource(this.loginLogoState, source);
+      },
     },
   },
   onShow() {
@@ -279,6 +308,12 @@ export default {
     }
   },
   methods: {
+    handleLoginLogoLoad(event) {
+      markBrandLogoLoaded(this.loginLogoState, event);
+    },
+    handleLoginLogoError(event) {
+      markBrandLogoFailed(this.loginLogoState, event);
+    },
     checkPrivacyAuthorization() {
       // #ifdef MP-WEIXIN
       if (typeof wx !== 'undefined' && wx.getPrivacySetting) {
@@ -683,6 +718,11 @@ export default {
     width: 84rpx;
     height: 84rpx;
     z-index: 2;
+    opacity: 0;
+
+    &--ready {
+      opacity: 1;
+    }
   }
 
   .brand-name {

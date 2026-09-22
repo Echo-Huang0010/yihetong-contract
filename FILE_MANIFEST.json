@@ -2,8 +2,8 @@
   "schema": "contract-pro-public-file-manifest-v5",
   "generated_at": "2026-09-22T00:00:00+08:00",
   "product": "Contract.Pro",
-  "version": "2.0.1-r6-installer-20260922",
-  "source_commit": "12bba4ee65ceeabfd92d3c833a49a5db2ea4fbb7",
+  "version": "2.0.1-r7-installer-20260922",
+  "source_commit": "a4e37ac57f1213e2e137d5dc2b3d814064b6deb2",
   "files": [
     {
       "path": ".agents/skills/yihetong-contract-review/SKILL.md",
@@ -58,12 +58,12 @@
     {
       "path": "COMPONENT_SOURCE_MANIFEST.json",
       "bytes": 4849,
-      "sha256": "395c616def426194e82a3f05df40611357d04f376532e82cf2dc5d770fb4c2f3"
+      "sha256": "6b2663a8a4d25fb03c17d79e48356710c64b5fd0c0bbc3b528abe0923841e9d7"
     },
     {
       "path": "DEPENDENCY_AND_ASSET_ORIGINS.json",
-      "bytes": 17313,
-      "sha256": "f4d003aecd7f76f6112603a7e7a33838ff3fc05acb0327b5d940080e2c0237b6"
+      "bytes": 17483,
+      "sha256": "cd561fa9d0ee7116ce3eb1c71acdcc5e1f08a448aeb4a1811a5730eba9ad28b3"
     },
     {
       "path": "LICENSE",
@@ -78,17 +78,17 @@
     {
       "path": "README.en.md",
       "bytes": 2417,
-      "sha256": "62503454679ad9423f44c2766d397f87c47d7d8f706831abed0b039be2c67786"
+      "sha256": "562794765e4f3dc65e71cb607c5853e79af492796f903e8302fc3afa8ee0f3bd"
     },
     {
       "path": "README.md",
-      "bytes": 32622,
-      "sha256": "6c14a6022edf38315f7e7529115cf6c2b6e918a1ad5dfc721553ff946144b7d5"
+      "bytes": 32802,
+      "sha256": "75fae76989d9945a79bf59a8da3e96130da41b1dcbfd2a49e3b2b2a842006086"
     },
     {
       "path": "SBOM.spdx.json",
       "bytes": 742113,
-      "sha256": "97013f9eb5bafe80874c22d2e9a97456e282acb3174a1366f83e06f80549e258"
+      "sha256": "72deb666df887189212d2921a23f8ce3b67ca8900616e9f6e9114fb8d09e9baf"
     },
     {
       "path": "THIRD_PARTY_NOTICES",
@@ -408,7 +408,7 @@
     {
       "path": "docs/INSTALLATION.md",
       "bytes": 1243,
-      "sha256": "83c0c4a5f2c5906dfdf5c828a508bd72457538ba2a1ece695e29ef6ea8de5a30"
+      "sha256": "06a3ee6bfc36c3e7d592645d1ed5c39266bcba203118000f1306de0f50fcf708"
     },
     {
       "path": "docs/PUBLIC_SCOPE.md",
@@ -2632,8 +2632,8 @@
     },
     {
       "path": "pages/login/login.vue",
-      "bytes": 24309,
-      "sha256": "f91e8905643190952928f8ec7898ac792c0be9a968c96b3bb7725c71c4167093"
+      "bytes": 25402,
+      "sha256": "f981314d8e9a124a8cf49c19c6c423ded8c4d2cc192a5cf82d515e86b05f9d1f"
     },
     {
       "path": "pages/template/index.vue",
@@ -3446,6 +3446,11 @@
       "sha256": "9bb1f275aa53c59044589ee591488456a8514ea18009675f594fc17ca6c5e955"
     },
     {
+      "path": "tests/login-logo-fallback.test.cjs",
+      "bytes": 3169,
+      "sha256": "9f06b3715e30a0c4eb1434379b5b88eb63ca21babad9146549d5d8a3f7fffa5a"
+    },
+    {
       "path": "uni.scss",
       "bytes": 1873,
       "sha256": "4e3aba45224eaaaea634e832bc62da89060f9510d841172653e31773a7fcd629"
@@ -3989,6 +3994,11 @@
       "path": "uni_modules/uni-transition/readme.md",
       "bytes": 276,
       "sha256": "930292d90a9795ca8463ebf9c2e576185ffd47174f3db6480c0725a63ec6a3c7"
+    },
+    {
+      "path": "utils/brand-logo-state.js",
+      "bytes": 1748,
+      "sha256": "310aa3003503d0d03e61234b847be050403f3833265f4f6c517f0e7ec2ced2cd"
     },
     {
       "path": "utils/cache.js",

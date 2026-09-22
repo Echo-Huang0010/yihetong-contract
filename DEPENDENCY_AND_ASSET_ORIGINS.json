@@ -52,6 +52,13 @@
       ]
     },
     {
+      "host": "assets.example",
+      "classification": "third_party_review_required",
+      "files": [
+        "tests/login-logo-fallback.test.cjs"
+      ]
+    },
+    {
       "host": "assets.example.com",
       "classification": "third_party_review_required",
       "files": [

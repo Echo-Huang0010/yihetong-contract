@@ -2,12 +2,12 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "Contract.Pro 2.0.1-r6 public repository dependency inventory",
+  "name": "Contract.Pro 2.0.1-r7 public repository dependency inventory",
   "documentNamespace": "https://example.invalid/spdx/contract-pro/da44b3e9e56561e101dfac58f382930fea8f2edbbcf3e2f537bfdcb8576b4f4e",
   "creationInfo": {
-    "created": "2026-09-21T16:00:00Z",
+    "created": "2026-09-22T12:00:00Z",
     "creators": [
-      "Tool: finalize-public-candidate-r6.mjs"
+      "Tool: finalize-public-candidate-r7.mjs"
     ]
   },
   "packages": [
