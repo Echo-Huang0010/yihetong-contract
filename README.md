@@ -20,7 +20,7 @@ Contract.Pro 面向需要建设电子合同能力的企业、软件服务商、�
 | 开放智能平台 | [进入平台](https://smart.yi-types.com/) | 查看完整产品、商业授权与合同额度服务 |
 | 下载社区安装包 | [下载 2.0.1-r7 安装包](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip) | 获取可在 Windows、WSL2/Linux 环境使用的社区安装包 |
 | 私有化部署 | [查看安装说明](docs/INSTALLATION.md) | 了解环境准备、配置、安装、校验与回退 |
-| 项目入口 | [GitHub](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee](https://gitee.com/yi-lian-shu-ju/mini-contract) | 查看源码、更新记录与社区协作入口 |
+| 项目入口 | [GitHub](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee](https://gitee.com/yi-lian-shu-ju/Contract.Pro) | 查看源码、更新记录与社区协作入口 |
 
 <p align="center">
   <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/contract-pro-business-flow.png" alt="Contract.Pro 从合同创建到签署归档的完整业务流程" width="100%">
@@ -44,6 +44,26 @@ Contract.Pro 面向需要建设电子合同能力的企业、软件服务商、�
 - **合法电子签署能力**　支持接入实名认证、CA 数字证书、签署意愿确认和签署过程记录。
 - **私有化部署**　可部署到自有服务器、数据库、域名与对象存储环境，品牌、入口和第三方服务按项目配置。
 - **快速安装与外部接入**　提供安装包、配置中心、CLI、Skill 和 MCP 接入方式。每个部署实例使用自己的域名、服务地址、身份与授权。
+
+## v2.1.0 极简智能部署与版本方案
+
+### 四项开箱即用升级
+
+1. **单域名（测试支持单 IP）挂载五端**：1 个主域名 + 1 张证书按路径统一承载官网（`/`）、管理后台（`/manage/`）、PC 用户端（`/pc/`）、手机 H5（`/h5/`）与后端接口（`/api/`），同时向下兼容多子域名部署。
+2. **默认本机硬盘存储免配云桶**：首次装机无需申请阿里云双存储桶，合同 PDF、Word 转 PDF 产物（内置开源商用思源黑体）与品牌图片默认安全存放在服务器本机磁盘；后续可在管理后台一键切换至阿里云 OSS。
+3. **业务参数后台卡片保存即热生效**：开放平台密钥、存储模式、短信、微信支付、AI 模型与品牌配置统一在管理后台按功能卡片加密保存，点击保存内存即时生效并支持一键连通性实测，免登录服务器改隐藏文件或手动重启。
+4. **两份零噪声装机清单 + 28 项工具 AI 合同网关**：随包仅保留给人看的《1 页人话 5 分钟上线卡》与给 AI 助手自动执行的 `deploy/AI_AUTO_INSTALL.json`；商业版内置 28 项受控合同工具，支持 MCP 与 OpenAPI 3.1 标准接入。
+
+### 版本方案与源码边界
+
+| 版本 | 首发价格 | 核心权益与适用场景 |
+| --- | --- | --- |
+| **免费体验版** | `0 元` | 开源 4 套前端源码（小程序 / H5 / PC 用户端 / 官网，`AGPL-3.0-only`）+ 本地一键体验包 + [在线管理后台演示](https://esign-manage-admin.yi-types.com/demo/manage/) + 官方线上站赠 **1 份**真实签署体验 |
+| **基础商业年付版** | **`699 元/年`**（原价 999 元/年） | 单生产实例完整功能 + 28 项工具无头 AI 合同网关 + 单域名五端与本机存储 + 赠 **5 份**装机测试合同（纯自助交付） |
+| **永久买断商业版** | **`1,680 元/套`**（原价 2,480 元/套） | 当前大版本永久运行授权 + 首年功能更新 + 28 项工具 AI 合同网关 + 赠 **15 份**正式合同；次年起可选 `499 元/年` 更新包，不续费老版本永久正常可用 |
+
+- **可选人工与省心全包**：标准远程代部署 `800 元/次`、小程序代构建与上架指导 `500 元/次`、交钥匙全包 `1,880 元`（年付全包）/ `2,680 元`（永久全包）。
+- **源码与流量包说明**：标品交付已开源的 4 套前端源码及管理后台/服务端编译运行包，**运营管理后台与服务端后端源码严格闭源**（全套源码定制请私聊单独评估）；正式合同签署流量包在[开放智能平台](https://smart.yi-types.com/)按需选购；以上标价均不含税（开票另加税点），已发安装包或已激活授权不支持无理由退款。
 
 <p align="center">
   <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/contract-pro-core-advantages.png" alt="Contract.Pro 电子合同平台的核心优势" width="100%">
@@ -520,6 +540,15 @@ Contract.Pro 通过两种交付形态服务不同用户。
 
 ## 更新记录
 
+### Contract.Pro v2.1.0
+
+- 新增单域名（及测试单 IP）五端统一网关路由（`/`、`/manage/`、`/pc/`、`/h5/`、`/api/`），并向下兼容多子域名模式
+- 默认启用服务器本机磁盘存储（免前置开通阿里云双 OSS 桶），支持受控签名私有下载与管理后台一键热切换云存储
+- 管理后台业务功能卡片升级为 AES-256-GCM 加密落库、点击保存内存即时热生效，并提供单卡片一键连通性实测，免 SSH 登机重启
+- 替换服务端内置中文字库为开源免费商用思源黑体（SIL OFL 1.1），修复 90 天签署有效期边界校验、签署回调幂等锁与 AI 网关主体绑定数据库持久化
+- 精简部署文档为《1 页人话 5 分钟上线卡》与《AI 一键全自动装机标准清单》（`deploy/AI_AUTO_INSTALL.json` + `install.sh --auto`）
+- 统一新开放平台（`smart.yi-types.com`）授权、密钥、充值、一次性兑换码与签署消耗/退回对账入口
+
 ### Contract.Pro v2.0.1-r7
 
 - 更新小程序与 H5 登录页 Logo 加载状态，透明 Logo 成功显示时不再叠加文字兜底；安装器与合同插件行为保持不变
@@ -609,7 +638,7 @@ Contract.Pro 通过两种交付形态服务不同用户。
 
 ## 项目入口
 
-- Gitee　[yi-lian-shu-ju/mini-contract](https://gitee.com/yi-lian-shu-ju/mini-contract)
+- Gitee　[yi-lian-shu-ju/Contract.Pro](https://gitee.com/yi-lian-shu-ju/Contract.Pro)
 - GitHub　[Echo-Huang0010/yihetong-contract](https://github.com/Echo-Huang0010/yihetong-contract)
 - 一合通官方网站　[https://yihetong.yi-types.com/](https://yihetong.yi-types.com/)
 - 客户交付官网演示　[https://esign.yi-types.com/](https://esign.yi-types.com/)
