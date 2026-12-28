@@ -324,10 +324,14 @@ export default {
         fileName: fileName
       }).then(res => {
         console.log("res", res);
+        const documentUrl = res && String(res.documentUrl || '').trim();
+        if (!documentUrl) {
+          throw new Error('生成文档未返回下载地址');
+        }
         // 创建文件记录
         const fileObj = {
           name: res.fileName || fileName,
-          url: res.documentUrl
+          url: documentUrl
         };
 
         // 创建文件记录
@@ -353,8 +357,9 @@ export default {
         }).catch(err => {
           this.savingFormat = false;
           uni.hideLoading();
+          const message = err && (err.message || (err.data && err.data.message) || err.msg);
           uni.showToast({
-            title: '保存失败，请重试',
+            title: message || '保存失败，请重试',
             icon: 'none'
           });
           console.error('创建文件记录失败:', err);
@@ -362,8 +367,9 @@ export default {
       }).catch(err => {
         this.savingFormat = false;
         uni.hideLoading();
+        const message = err && (err.message || (err.data && err.data.message) || err.msg);
         uni.showToast({
-          title: '保存失败，请重试',
+          title: message || '保存失败，请重试',
           icon: 'none'
         });
         console.error('保存文件失败:', err);
@@ -381,14 +387,15 @@ export default {
 
         // 添加时间信息
         const now = new Date();
-        const timeStr = `${now.getMonth()+1}月${now.getDate()}日${now.getHours()}时${now.getMinutes()}分`;
+        const milliseconds = String(now.getMilliseconds()).padStart(3, '0');
+        const timeStr = `${now.getMonth()+1}月${now.getDate()}日${now.getHours()}时${now.getMinutes()}分${now.getSeconds()}秒${milliseconds}毫秒`;
 
         return `AI生成-${fileName}-${timeStr}`;
       } catch (err) {
         console.error('生成文件名错误:', err);
         // 出错时返回默认文件名
         const now = new Date();
-        return `AI生成文档-${now.getFullYear()}${now.getMonth()+1}${now.getDate()}${now.getHours()}${now.getMinutes()}`;
+        return `AI生成文档-${now.getFullYear()}${now.getMonth()+1}${now.getDate()}${now.getHours()}${now.getMinutes()}${now.getSeconds()}${String(now.getMilliseconds()).padStart(3, '0')}`;
       }
     }
   }

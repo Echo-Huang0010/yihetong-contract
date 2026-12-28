@@ -58,7 +58,7 @@
     </template>
     <template v-if="type == 2">
       <view class="success-box flex-col">
-        <image class="img-back" src="/static/legacy/asset-origin-a/images/ImgBackSuccess.png" />
+        <image class="img-back" src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/ImgBackSuccess.png" />
         <view class="text-26 color-base">恭喜你已通过个人实名认证！</view>
         <navigator hover-class="none" open-type="switchTab" :url="jumpUrl" class="btn-primary">
           {{ jumpSeconds }}S 发起签署
@@ -73,9 +73,11 @@ var that,
   timer = null;
 var timer2;
 import reg from '@/utils/reg.js';
+import userInfoApi from '@/api/api.js';
 import { auth, backfill, authUserRecord } from '@/api/company.js';
 import { setCache, getCache } from '@/utils/cache.js';
-import { mapState } from 'vuex';
+import { isServerPersonalAuthVerified, hasValidAuthLaunchUrl } from '@/utils/personal-auth-state.js';
+import { mapState, mapActions } from 'vuex';
 
 function readableFailReason(value) {
   if (value === null || value === undefined) return '';
@@ -124,33 +126,62 @@ export default {
   onLoad(e) {
     that = this;
     that.form.phone = (this.userInfo && this.userInfo.phone) || uni.getStorageSync('phone') || '';
-    that.form.nickname = this.userInfo.nickname || '';
+    that.form.nickname = (this.userInfo && this.userInfo.nickname) || '';
     console.log('e :', e);
     if (e.originType) that.originType = e.originType;
-    if (e.type) that.type = e.type;
-    else that.type = 1;
     if (e.id) {
       that.id = e.id;
     }
     that.disabled = false;
-    if (that.type == 2) {
-      that.success();
+    if (Number(e.type) === 2) {
+      // 不再仅凭路由参数 e.type == 2 直接进入成功态，须先向服务端核验真实认证状态
+      that.type = 1;
+      that.verifyServerPersonalAuth().then(verified => {
+        if (verified) {
+          that.success();
+        } else {
+          that.type = 1;
+          that.getAuthRecord();
+        }
+      });
+      return;
     }
+    that.type = 1;
     that.getAuthRecord();
   },
   onUnload() {
     if (timer2) clearInterval(timer2);
   },
   methods: {
+    ...mapActions(['uinfo']),
+    showFeedback(message) {
+      if (this.common && typeof this.common.showToast === 'function') {
+        this.common.showToast(message);
+      } else {
+        uni.showToast({
+          title: message,
+          icon: 'none',
+        });
+      }
+    },
+    verifyServerPersonalAuth() {
+      const type = this.originType === 'sign' ? 7 : 6;
+      const params = this.id || '';
+      return userInfoApi
+        .getAuthState({ type, params }, { silent: true })
+        .catch(() => null)
+        .then(authStateRes => {
+          return this.uinfo({ silent: true })
+            .catch(() => null)
+            .then(freshUserInfo => {
+              const resolvedUserInfo = freshUserInfo !== undefined ? freshUserInfo : this.userInfo;
+              return isServerPersonalAuthVerified(authStateRes, resolvedUserInfo);
+            });
+        });
+    },
     success() {
       that.type = 2;
-      
-      // 如果是从合同详情页面进入认证，设置认证成功标记
-      if (that.originType && that.originType === 'sign' && that.id) {
-        // 设置本地存储，标记该合同ID对应的认证已完成
-        uni.setStorageSync('auth_success_' + that.id, true);
-      }
-      
+      if (timer2) clearInterval(timer2);
       timer2 = setInterval(() => {
         if (that.jumpSeconds > 1) that.jumpSeconds--;
         else {
@@ -210,36 +241,30 @@ export default {
         that.form.type = 7;
         that.form.params = that.id;
       }
-      auth(that.form)
+      return auth(that.form)
         .then(res => {
           that.form.reAuth = false;
-          if (res) {
+          if (hasValidAuthLaunchUrl(res)) {
             that.disabled = false;
 
             // setCache('eCerURL',res,1*60*60)
             uni.redirectTo({
-              url: '/pages/user/company/authorize?path=' + encodeURIComponent(res) + 
+              url: '/pages/user/company/authorize?path=' + encodeURIComponent(res.trim()) + 
                   (that.id ? '&contractId=' + that.id : '') + 
                   (that.originType ? '&originType=' + that.originType : '') +
                   '&source=personal',
             });
-          } else {
-            // 没有返回链接则是代表已认证成功
-            that.success();
+            return;
           }
-          // let countdown = 60
-          // that.btnText = '重新获取('+countdown+'s)'
-          // timer = setInterval(()=>{
-          // 	if(countdown > 0){
-          // 		countdown --
-          // 		countdown = countdown < 10?'0'+countdown:countdown
-          // 		that.btnText = '重新获取('+countdown+'s)'
-          // 	}else{
-          // 		clearInterval(timer)
-          // 		that.disabled = false
-          // 		that.btnText = '获取验证码'
-          // 	}
-          // },1000)
+          // 返回空链接或非有效链接时，不再盲目进入成功态；先刷新服务端状态确认
+          return that.verifyServerPersonalAuth().then(verified => {
+            that.disabled = false;
+            if (verified) {
+              that.success();
+            } else {
+              that.showFeedback('未获取到有效实名链接或认证仍在处理中，请稍后刷新状态');
+            }
+          });
         })
         .catch(() => {
           console.log('0000000000000000');
@@ -275,7 +300,7 @@ export default {
       if (!obj) return;
       switch (obj.authState) {
         case 1:
-          if (obj.authUrl) {
+          if (hasValidAuthLaunchUrl(obj.authUrl)) {
             uni.showModal({
               content: '您之前上传过认证资料，若继续操作请点击继续认证按钮',
               confirmText: '继续认证',
@@ -285,7 +310,10 @@ export default {
               success: function (res) {
                 if (res.confirm) {
                   uni.redirectTo({
-                    url: '/pages/user/company/authorize?path=' + encodeURIComponent(obj.authUrl),
+                    url: '/pages/user/company/authorize?path=' + encodeURIComponent(obj.authUrl.trim()) +
+                      (that.id ? '&contractId=' + that.id : '') +
+                      (that.originType ? '&originType=' + that.originType : '') +
+                      '&source=personal',
                   });
                 } else if (res.cancel) {
                   // 用户明确选择重新填写时，下一次提交允许替换未完成的旧认证流程。
@@ -315,7 +343,11 @@ export default {
           }
           break;
         case 2:
-          that.success();
+          that.verifyServerPersonalAuth().then(verified => {
+            if (verified) {
+              that.success();
+            }
+          });
           break;
         case 3:
           const failReason = readableFailReason(obj.failReason);

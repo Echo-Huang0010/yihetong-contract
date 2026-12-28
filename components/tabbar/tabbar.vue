@@ -1,169 +1,77 @@
 <template>
-  <view class="tabbar-box">
-    <view class="flex-fs tab-list">
-      <view
-        v-for="(item, i) in List"
-        :key="i"
-        class="tab-item"
-        :class="{
-          active: activeTab === item.pagePath,
-          pressed: pressedPath === item.pagePath,
-          'is-switching': switching && pressedPath === item.pagePath
-        }"
-        hover-class="tab-hover"
-        hover-start-time="0"
-        hover-stay-time="80"
-        @touchstart="setPressed(item)"
-        @touchend="clearPressed"
-        @touchcancel="clearPressed"
-        @click="switchTab(item, i)"
-      >
-        <view
-          class="icon-box"
-          :class="{ 'mid-button': item.center }"
-        >
-          <image
-            v-if="item.center"
-            class="tab-icon mid-icon"
-            :src="item.icon"
-            mode="aspectFit"
-          ></image>
-          <image
-            v-else
-            class="tab-icon"
-            :src="activeTab === item.pagePath ? item.iconChecked : item.iconUnchecked"
-            mode="aspectFit"
-          ></image>
+  <view class="sign-nav" data-brand="neutral" data-context="product">
+    <view class="nav-items" :class="{ 'single-left': items.length === 4 && items[1].center }">
+      <button v-for="item in items" :key="item.pagePath" class="nav-item"
+        :class="{ selected: activeTab === item.pagePath, unavailable: item.center && !signTarget }"
+        :aria-current="activeTab === item.pagePath ? 'page' : 'false'" :aria-disabled="item.center && !signTarget"
+        @click="selectItem(item)">
+        <view class="nav-symbol" :class="{ 'nav-stamp': item.center }">
+          <image class="nav-icon" :src="activeTab === item.pagePath && item.activeIcon ? item.activeIcon : item.icon" mode="aspectFit" />
         </view>
-        <view
-          class="tab-text"
-          :class="{
-            'active-text': activeTab === item.pagePath,
-            'center-text': item.center
-          }"
-        >{{ item.text }}</view>
-      </view>
+        <text>{{ item.text }}</text>
+      </button>
     </view>
   </view>
 </template>
+
 <script>
 import { mapState } from 'vuex';
 
+const entries = [
+  { text: '首页', pagePath: '/pages/home/index', icon: '/static/tabbar_home.png', activeIcon: '/static/tabbar_home_active.png' },
+  { text: '服务助手', pagePath: '/pages/ai/index', icon: '/static/tabbar_service.png', activeIcon: '/static/tabbar_service_active.png', featureKey: 'serviceAssistantEnabled' },
+  { text: '发起签署', pagePath: '/pages/contract/sign/index', icon: '/static/tabbar_sign.png', featureKey: 'startContractEnabled', center: true },
+  { text: '合同管理', pagePath: '/pages/contract/index', icon: '/static/tabbar_contract.png', activeIcon: '/static/tabbar_contract_active.png' },
+  { text: '我的', pagePath: '/pages/user/index', icon: '/static/tabbar_user.png', activeIcon: '/static/tabbar_user_active.png' },
+];
+
 export default {
+  props: {
+    // 首页根据当前身份的余额、认证和授权状态指定目标，空字符串表示暂不可发起。
+    signUrl: { type: String, default: '/pages/contract/sign/index' },
+  },
   data() {
-    return {
-      activeTab: '',
-      switching: false,
-      pressedPath: '',
-      allList: [
-        {
-          text: '首页',
-          pagePath: '/pages/home/index',
-          icon: '/static/ic_home.svg',
-          iconChecked: 'https://resource.yi-types.com/new-sign/ic_home_checked.webp',
-          iconUnchecked: 'https://resource.yi-types.com/new-sign/ic_home_uncheck.webp',
-        },
-        {
-          text: '服务助手',
-          pagePath: '/pages/ai/index',
-          icon: '/static/ic_content.svg',
-          iconChecked: 'https://resource.yi-types.com/new-sign/ic_content_checked.webp',
-          iconUnchecked: 'https://resource.yi-types.com/new-sign/ic_content_uncheck.webp',
-          featureKey: 'serviceAssistantEnabled',
-        },
-        {
-          text: '发起签署',
-          notTabbar: true,
-          center: true,
-          pagePath: '/pages/contract/sign/index',
-          icon: 'https://resource.yi-types.com/new-sign/ic_sign.webp',
-          featureKey: 'startContractEnabled',
-        },
-        {
-          text: '合同管理',
-          pagePath: '/pages/contract/index',
-          icon: '/static/ic_contract.svg',
-          iconChecked: 'https://resource.yi-types.com/new-sign/ic_contract_checked.webp',
-          iconUnchecked: 'https://resource.yi-types.com/new-sign/ic_contract_uncheck.webp',
-        },
-        {
-          text: '我的',
-          pagePath: '/pages/user/index',
-          icon: '/static/ic_my.svg',
-          iconChecked: 'https://resource.yi-types.com/new-sign/ic_my_checked.webp',
-          iconUnchecked: 'https://resource.yi-types.com/new-sign/ic_my_uncheck.webp',
-        },
-      ],
-    };
+    return { activeTab: '' };
   },
   computed: {
-    ...mapState(['brandConfig']),
-    List() {
-      const brandConfig = this.brandConfig || {};
-      return this.allList.filter(item => {
-        if (item.featureKey && brandConfig[item.featureKey] === false) {
-          return false;
-        }
-        return true;
-      });
+    ...mapState(['brandConfig', 'token', 'userInfo', 'licenseStatus']),
+    items() {
+      return entries.filter(item => !item.featureKey || !this.brandConfig || this.brandConfig[item.featureKey] !== false);
+    },
+    signTarget() {
+      if (this.activeTab === '/pages/home/index') return this.signUrl;
+      if (!this.token) return '/pages/login/login';
+      if (this.userInfo && !this.userInfo.authentication) return '/pages/user/personal/Certification';
+      const status = this.licenseStatus;
+      if (status && (status.configured === false || status.startContractAllowed === false)) return '';
+      return this.signUrl;
     },
   },
   created() {
     uni.hideTabBar();
     const pages = getCurrentPages();
-    const currentPage = pages[pages.length - 1];
-    const route = currentPage.route;
-    this.activeTab = '/' + route;
-    this.$nextTick(() => this.ensureActiveTabAvailable(this.List));
+    const current = pages[pages.length - 1];
+    if (current) this.activeTab = '/' + current.route;
+    this.$nextTick(this.ensureActiveTab);
   },
   watch: {
-    List(list) {
-      this.ensureActiveTabAvailable(list);
-    },
+    items: 'ensureActiveTab',
   },
   methods: {
-    setPressed(item) {
-      this.pressedPath = item.pagePath;
-    },
-    clearPressed() {
-      if (!this.switching) {
-        this.pressedPath = '';
+    ensureActiveTab() {
+      // 隐藏中的服务助手页不能把当前页强制切回首页。
+      const pages = getCurrentPages();
+      const current = pages[pages.length - 1];
+      if (this.activeTab === '/pages/ai/index' && current && '/' + current.route === this.activeTab &&
+          !this.items.some(item => item.pagePath === this.activeTab)) {
+        this.common.switchTab('/pages/home/index');
       }
     },
-    ensureActiveTabAvailable(list) {
-      if (!this.activeTab || list.some(item => item.pagePath === this.activeTab)) {
-        return;
-      }
-      const fallback = list.find(item => !item.notTabbar);
-      if (fallback) {
-        this.switchTab(fallback);
-      }
-    },
-    switchTab(item) {
-      if (this.activeTab === item.pagePath || this.switching) return;
-      this.switching = true;
-      this.pressedPath = item.pagePath;
-      const unlock = result => {
-        const ok = result && typeof result.errMsg === 'string' && result.errMsg.indexOf(':ok') > -1;
-        setTimeout(() => {
-          this.switching = false;
-          this.pressedPath = '';
-        }, ok ? 220 : 0);
-      };
-      if (item.notTabbar) {
-        uni.navigateTo({
-          url: item.pagePath,
-          // #ifdef H5
-          animationType: 'pop-in',
-          animationDuration: 180,
-          // #endif
-          complete: unlock,
-        });
-      } else {
-        uni.switchTab({
-          url: item.pagePath,
-          complete: unlock,
-        });
+    selectItem(item) {
+      if (item.center) {
+        if (this.signTarget) this.common.navigateTo(this.signTarget);
+      } else if (item.pagePath !== this.activeTab) {
+        this.common.switchTab(item.pagePath);
       }
     },
   },
@@ -171,157 +79,75 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.tabbar-box {
+@import '@/pages/home/components/palette.scss';
+
+.sign-nav {
+  @include signing-palette;
   position: fixed;
-  bottom: 0;
   left: 0;
   right: 0;
+  bottom: 0;
   z-index: 999;
-
-  .tab-list {
-    background: #ffffff;
-    height: 112rpx;
-    box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.05);
-    border-radius: 24rpx 24rpx 0 0;
-
-    .tab-item {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      box-sizing: border-box;
-      padding-bottom: 8rpx;
-      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms;
-      -webkit-tap-highlight-color: transparent;
-
-      &.pressed,
-      &.tab-hover {
-        opacity: 0.86;
-
-        .icon-box,
-        .tab-text {
-          transform: translateY(2rpx) scale(0.96);
-        }
-      }
-
-      &.is-switching {
-        pointer-events: none;
-      }
-
-      &.is-switching::before {
-        content: '';
-        position: absolute;
-        top: 8rpx;
-        left: 50%;
-        width: 44rpx;
-        height: 44rpx;
-        border-radius: 50%;
-        background: rgba(49, 124, 255, 0.08);
-        transform: translateX(-50%);
-        animation: tab-switch-pulse 220ms ease-out;
-      }
-
-      &.active {
-        .icon-box:not(.mid-button) {
-          transform: translateY(-3rpx);
-        }
-
-        .tab-text {
-          font-weight: bold;
-          color: #317CFF;
-          transform: translateY(-1rpx);
-          transition: color 160ms ease, transform 160ms ease;
-        }
-
-        &::after {
-          content: '';
-          position: absolute;
-          bottom: 8rpx;
-          left: 50%;
-          width: 28rpx;
-          height: 4rpx;
-          border-radius: 999rpx;
-          background: #317CFF;
-          transform: translateX(-50%);
-        }
-      }
-
-      .icon-box {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 48rpx;
-        width: 48rpx;
-        position: relative;
-
-        &.mid-button {
-          border-radius: 50%;
-          width: 96rpx;
-          height: 96rpx;
-          margin-bottom: 4rpx;
-          margin-top: -46rpx;
-        }
-
-        .tab-icon {
-          width: 48rpx;
-          height: 48rpx;
-          transition: transform 160ms ease, opacity 160ms ease;
-
-          &.mid-icon {
-            width: 96rpx;
-            height: 96rpx;
-          }
-        }
-      }
-
-      .tab-text {
-        font-size: 24rpx;
-        color: #8C8C8C;
-        line-height: 1;
-        margin-top: 6rpx;
-        transition: color 160ms ease, transform 160ms ease, opacity 160ms ease;
-        white-space: nowrap;
-        max-width: 100%;
-        overflow: hidden;
-        text-align: center;
-        text-overflow: ellipsis;
-
-        &.active-text {
-          color: #317CFF;
-        }
-
-        &.center-text {
-          color: #353D4B;
-          font-size: 22rpx;
-          margin-top: 0;
-        }
-      }
-    }
-  }
+  overflow: visible;
+  background: var(--ds-color-panel, white);
+  /* #ifdef H5 */
+  --ds-nav-glass: rgba(255, 255, 255, .92);
+  background: var(--ds-nav-glass);
+  background-image: linear-gradient(to bottom, transparent 65%, var(--ds-color-panel, white));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  /* #endif */
+  border-top: 1px solid var(--ds-color-line, lightgray);
+  box-shadow: var(--ds-shadow-nav, none);
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
-
-@keyframes tab-switch-pulse {
-  from {
-    opacity: 0.8;
-    transform: translateX(-50%) scale(0.72);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(-50%) scale(1.18);
-  }
+.nav-items { display: flex; max-width: 560px; margin: 0 auto; }
+.nav-item {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 122rpx;
+  padding: 0 0 10rpx;
+  overflow: visible;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-subtle, dimgray);
+  font: inherit;
+  font-size: 22rpx;
+  line-height: 1.4;
+  white-space: nowrap;
+  &::after { border: none; }
+  &:active { opacity: .72; }
+  &.unavailable .nav-stamp { background: var(--ds-color-subtle, dimgray); box-shadow: none; }
+  &:focus-visible { outline: 2px solid var(--ds-color-ink, black); outline-offset: -2px; }
 }
-
-@supports (bottom: constant(safe-area-inset-bottom)) {
-  .tabbar-box {
-    padding-bottom: constant(safe-area-inset-bottom);
-  }
+// 仅隐藏助手时，左侧首页占两列，方章仍对齐屏幕中线。
+.single-left .nav-item:first-child { flex-grow: 2; }
+.nav-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-bottom: 4rpx;
 }
-
-@supports (bottom: env(safe-area-inset-bottom)) {
-  .tabbar-box {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
+.nav-icon { width: 48rpx; height: 48rpx; }
+.selected { color: var(--ds-color-primary, #2264ec); font-weight: 650; }
+.nav-stamp {
+  --ds-stamp-shadow: 0 8rpx 20rpx rgba(26, 82, 206, .3);
+  flex: none;
+  width: 88rpx;
+  height: 88rpx;
+  margin-bottom: 6rpx;
+  background: var(--ds-metal, #2264ec);
+  box-shadow: var(--ds-shadow-edge, inset 0 1px transparent), var(--ds-stamp-shadow);
+  border-radius: 28rpx;
+  .nav-icon { width: 56rpx; height: 56rpx; }
 }
 </style>

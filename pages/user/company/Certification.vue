@@ -116,7 +116,7 @@
 
     <template v-if="type == 3">
       <view class="success-box flex-col">
-        <image src="/static/legacy/asset-origin-a/images/authenticating.png" />
+        <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/authenticating.png" />
         <!-- <view class="text-32 bold">恭喜你已通过企业认证！</view> -->
         <view class="text-32 bold">企业认证中，请稍后</view>
         <!-- <view class="success-tip">企业认证成功，可以发起签署。</view>  -->

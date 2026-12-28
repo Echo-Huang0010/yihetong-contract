@@ -8,7 +8,7 @@
 <template>
   <view class="page-base">
     <view class="info-box flex-col">
-      <image class="icon" src="/static/legacy/asset-origin-a/images/no-access.png"></image>
+      <image class="icon" src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/no-access.png"></image>
       <view class="title">您不能查看该文件</view>
       <view class="tips">请与发起人确认手机号是否一致</view>
       <navigator hover-class="none" open-type="switchTab" url="/pages/home/index" class="btn">

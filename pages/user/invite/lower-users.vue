@@ -122,42 +122,42 @@ export default {
         this.lowerUsers = [
           {
             nickname: '杨旭升',
-            phone: '138****0000',
+            phone: '13012345841',
             createTime: '2023-05-15 14:30:25',
             lowerList: [
               {
                 nickname: '张三',
-                phone: '138****0000',
+                phone: '13987654321',
                 createTime: '2023-06-20 09:15:36'
               },
               {
                 nickname: '李四',
-                phone: '138****0000',
+                phone: '13587654321',
                 createTime: '2023-07-12 16:45:22'
               }
             ]
           },
           {
             nickname: '王小明',
-            phone: '138****0000',
+            phone: '13598765432',
             createTime: '2023-08-05 10:20:18',
             lowerList: []
           },
           {
             nickname: '刘大壮',
-            phone: '138****0000',
+            phone: '13765432198',
             createTime: '2023-09-10 11:30:45',
             lowerList: [
               {
                 nickname: '赵六',
-                phone: '138****0000',
+                phone: '13312345678',
                 createTime: '2023-10-01 08:25:12'
               }
             ]
           },
           {
             nickname: '陈晓红',
-            phone: '138****0000',
+            phone: '13612345678',
             createTime: '2023-11-20 15:40:33',
             lowerList: []
           }

@@ -26,6 +26,7 @@ import contractCard from '@/pages/home/components/contractCard';
 import userInfoApi from '@/api/api.js';
 import { getSignUrl } from '@/api/seal.js';
 import { mapState, mapActions } from 'vuex';
+import config from '@/config/index.js';
 export default {
   components: {
     contractCard,
@@ -57,7 +58,14 @@ export default {
           companyId: url[2].split('=')[1],
         };
       });
-      if (this.userInfo.batchSignPlan == 2) {
+      if (this.userInfo.batchSignPlan == 1 && config && config.yiLinkUrl) {
+        // 弈联签
+        const path = config.yiLinkUrl + '/batch?list=' + JSON.stringify(list);
+        uni.redirectTo({
+          url: '/pages/user/company/authorize?path=' + encodeURIComponent(path),
+        });
+      } else if (this.userInfo.batchSignPlan == 2) {
+        // batch sign via open platform
         const ids = this.List.map(i => {
           return i.id;
         });
@@ -74,11 +82,6 @@ export default {
               icon: 'none',
             });
           }
-        });
-      } else {
-        uni.showToast({
-          title: '当前公开版本未启用批量签署',
-          icon: 'none',
         });
       }
     },

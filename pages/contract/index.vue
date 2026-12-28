@@ -1,139 +1,74 @@
 <template>
-  <view class="page">
-    <view class="tabs-container">
-      <scroll-view scroll-x class="tabs-scroll-view" :show-scrollbar="false" scroll-with-animation>
-        <view class="tabs-button-group">
-          <view
-            v-for="(item, index) in list"
-            :key="index"
-            class="tab-button"
-            :class="{ 'active': current === index }"
-            @click="switchClick(index)"
-          >
-            {{ item.name }}
+  <view class="contract-hub" data-brand="neutral" data-context="product">
+    <view class="filter-head">
+      <view class="filter-width">
+        <view class="hub-nav" :style="navStyle">
+          <text>合同管理</text>
+          <button v-if="contract && contract.length > 1 && current < 3 && userInfo &&
+              (userInfo.batchSignPlan == 1 || userInfo.batchSignPlan == 2) && !onChecking"
+            class="tap batch-btn" @click="onChecking = true">
+            <image class="batch-icon" src="/static/contract_batch.png" mode="aspectFit" />批量签署
+          </button>
+        </view>
+        <view class="filters">
+          <scroll-view scroll-x class="tabs-scroll-view" :show-scrollbar="false" scroll-with-animation
+            :scroll-into-view="current > 1 ? 'status-' + (current - 1) : 'filter-start'">
+            <view id="filter-start" class="filter-strip">
+              <button v-for="(item, index) in list" :key="item.id" :id="'status-' + index"
+                class="tap tab-button" :class="{ active: current === index }" :aria-pressed="current === index"
+                @click="switchClick(index)">{{ item.name }}</button>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+    </view>
+    <view class="hub-body">
+      <view class="panel approval-entry" :class="{ 'has-pending': approvalPendingCount > 0 }">
+        <view class="approval-tile">
+          <image class="approval-icon" :src="approvalIcon" mode="aspectFit" />
+        </view>
+        <view class="approval-copy">
+          <text class="approval-title">预发起审批</text>
+          <text class="approval-desc">审批通过后可发起正式合同</text>
+        </view>
+        <view v-if="approvalPendingCount > 0" class="approval-badge">
+          <text class="badge-count">{{ approvalPendingCount > 99 ? '99+' : approvalPendingCount }}</text> 待处理
+        </view>
+        <button class="tap approval-link" aria-label="查看预发起审批" @click="navigateTo('/pages/contract/approval/index')">
+          <image class="arrow" src="/static/user_arrow.png" mode="aspectFit" />
+        </button>
+      </view>
+      <view class="contract-list" v-if="contract.length" :class="{ choosing: onChecking }">
+        <view v-for="item in contract" :key="item.id" class="item-box"
+          :class="{ disabled: onChecking === true && (item.disabled || (checkList.length === maxLength && item.checked !== true)) }"
+          @click="check(item)">
+          <view v-if="onChecking" class="check-icon" :class="{ checked: item.checked === true }">
+            <image v-if="item.checked === true" class="tick" src="/static/contract_selected.png" mode="aspectFit" />
           </view>
-        </view>
-      </scroll-view>
-    </view>
-    <view
-      class="approval-entry"
-      :class="{ 'has-pending': approvalPendingCount > 0 }"
-      @click="navigateTo('/pages/contract/approval/index')"
-    >
-      <view class="approval-icon-wrap">
-        <uni-icons type="compose" size="20" color="#317CFF"></uni-icons>
-        <view v-if="approvalPendingCount > 0" class="approval-red-dot"></view>
-      </view>
-      <view class="approval-content">
-        <view class="approval-title-row">
-          <view class="approval-title">预发起审批</view>
-          <view v-if="approvalPendingCount > 0" class="approval-badge">
-            {{ approvalPendingCount > 99 ? '99+' : approvalPendingCount }} 待处理
-          </view>
-        </view>
-        <view class="approval-desc">
-          审批通过后可发起正式合同
+          <contractCard :canClick="!onChecking" :item="item" :filter-self="params.self"
+            @scan-sign="handleScanSign" @cancel="handleCancel" />
         </view>
       </view>
-      <uni-icons type="right" size="18" color="#7A8AA0"></uni-icons>
-    </view>
-
-    <view class="contract-list" v-if="contract.length" :class="{ active: onChecking }">
-      <view
-        class="item-box"
-        :class="{
-          disabled:
-            onChecking === true &&
-            (item.disabled || (checkList.length === maxLength && item.checked !== true)),
-        }"
-        v-for="item in contract"
-        :key="item.id"
-        @click="check(item)"
-      >
-        <uni-icons
-          v-if="item.checked === true"
-          class="check-icon"
-          type="checkbox-filled"
-          size="22"
-          color="#317CFF"
-        ></uni-icons>
-        <uni-icons
-          v-else-if="item.disabled || checkList.length === maxLength"
-          class="check-icon"
-          type="smallcircle-filled"
-          size="22"
-          color="#9c9c9c"
-        ></uni-icons>
-        <uni-icons v-else class="check-icon" type="circle" size="22" color="#000000"></uni-icons>
-        <contractCard
-          :canClick="!onChecking"
-          :item="item"
-          @scan-sign="handleScanSign"
-          @cancel="handleCancel"
-        />
+      <loadMore v-if="loading" />
+      <baseline v-if="showBaseline" />
+      <view v-if="noData" class="empty-container">
+        <image src="/static/empty_contract.png" class="empty-art" mode="aspectFit" />
+        <text class="empty-title">{{ current ? '暂无符合条件的合同' : '暂无合同' }}</text>
+        <text class="empty-copy">{{ current ? '试试其他筛选条件' : '发起或收到的合同会显示在这里' }}</text>
+        <button v-if="activeSetting.startContractEnabled !== false" class="tap primary" @click="navigateTo('/pages/contract/sign/index')">发起签署合同</button>
+      </view>
+      <view v-if="onChecking === true" class="batch-bar">
+        <button class="tap select-all" @click="onCheckAll">
+          <view class="check-icon" :class="{ checked: checkAll }">
+            <image v-if="checkAll" class="tick" src="/static/contract_selected.png" mode="aspectFit" />
+          </view>全选
+        </button>
+        <view class="selected-count">已选 <text class="badge-count">{{ checkList.length }}</text> 项</view>
+        <button class="tap primary" :disabled="checkList.length < 1" @click="onBatch">批量签署</button>
+        <button class="tap clear" @click="onClear">取消</button>
       </view>
     </view>
-
-    <view v-if="onChecking === true" class="c-h"></view>
-    <view
-      class="check-box flex-sb"
-      :class="{
-        show: onChecking === true,
-      }"
-    >
-      <view class="flex-fs" @click="onCheckAll">
-        <uni-icons
-          v-if="checkAll"
-          class="icon"
-          type="checkbox-filled"
-          size="22"
-          color="#317CFF"
-        ></uni-icons>
-        <uni-icons v-else class="icon" type="circle" size="22" color="#000000"></uni-icons>
-        <text>全选</text>
-      </view>
-
-      <view class="flex-fs">
-        <text>
-          已选
-          <text class="num">{{ checkList.length }}</text>
-          项
-        </text>
-        <button type="primary" :disabled="checkList.length < 1" @click="onBatch">批量签署</button>
-        <button type="default" @click="onClear">取消</button>
-      </view>
-    </view>
-
-    <loadMore v-if="loading"></loadMore>
-    <baseline v-if="showBaseline"></baseline>
-
-    <view v-if="noData" class="empty-container flex-col">
-      <BaseEmpty massage="暂无数据~">
-        <view class="btn-primary" @click="navigateTo('/pages/contract/sign/index')">签署合同</view>
-        </BaseEmpty>
-
-    </view>
-    <tabbar />
-    <view
-      class="batch-btn flex-ct"
-      v-if="
-        contract &&
-        contract.length > 1 &&
-        current < 3 &&
-        userInfo &&
-        (userInfo.batchSignPlan == 1 || userInfo.batchSignPlan == 2)
-      "
-      @click="onChecking = true"
-      :class="{ show: !onChecking }"
-    >
-      <view>
-        批量
-        <view />
-        签署
-      </view>
-    </view>
-
-    <!-- 添加二维码弹窗 -->
+    <view class="footer-layer"><tabbar /></view>
     <uni-popup ref="qrCodePopup" type="center">
       <view class="qr-popup">
         <view class="qr-title">合同签署二维码</view>
@@ -168,6 +103,7 @@ export default {
   },
   data() {
     return {
+      navStyle: '',
       contract: [],
       current: 0,
       maxLength: 10,
@@ -251,6 +187,9 @@ export default {
     };
   },
   computed: {
+    approvalIcon() {
+      return this.approvalPendingCount > 0 ? '/static/contract_pending.png' : '/static/contract_approval.png';
+    },
     noData() {
       return !this.loading && !this.contract.length;
     },
@@ -275,6 +214,14 @@ export default {
     },
   },
   onShow() {
+    // #ifdef MP-WEIXIN
+    uni.setNavigationBarColor({ frontColor: '#000000', backgroundColor: '#e1edff' });
+    const sys = uni.getSystemInfoSync();
+    const menu = uni.getMenuButtonBoundingClientRect() || {};
+    const top = menu.top || (sys.statusBarHeight || 0) + 6;
+    const reserve = menu.left && sys.windowWidth ? Math.max(96, sys.windowWidth - menu.left + 12) : 104;
+    this.navStyle = `padding-top: ${top}px; padding-right: ${reserve}px; min-height: ${menu.height || 32}px`;
+    // #endif
     const type = uni.getStorageSync('contractType');
     if (type) {
       this.current = type;
@@ -345,7 +292,7 @@ export default {
           item.isInitiator = item.initiatorId === currentUser.id;
           if (!signUrl || (item.state != 0 && item.state != -2)) {
             item.disabled = true;
-          } else if (batchSignPlan === 1) {
+          } else if (batchSignPlan === 1 && urlHost(signUrl) !== urlHost(config.yiLinkUrl)) {
             item.disabled = true;
           } else if (batchSignPlan === 2 && !urlHost(signUrl).endsWith('.h5.esign.cn')) {
             item.disabled = true;
@@ -607,370 +554,176 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.page {
-  background: #F3F3F3;
+@import '@/pages/home/components/palette.scss';
+
+.contract-hub {
+  @include signing-palette;
+  --ds-color-canvas: #f4f7fc;
+  --ds-color-muted: #{mix($uni-color-paragraph, $uni-bg-color, 90%)};
+  --ds-color-action: #{mix($uni-color-title, darken($uni-color-primary, 12%), 36%)};
+  --ds-color-ice: #edf3fa;
+  --ds-panel-shadow: 0 8px 24px rgba(24, 58, 130, .055), 0 0 0 1px rgba(37, 104, 240, .07);
+  --ds-font-data: Barlow, 'Helvetica Neue', Arial, sans-serif;
   min-height: 100vh;
-  width: 100%;
-  overflow-x: hidden;
-  padding-bottom: 124rpx;
-
-  .tabs-container {
-    background: #ffffff;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
-    margin-bottom: 24rpx;
-    border-bottom: none;  /* 消除可能的底部边框 */
-
-    .tabs-scroll-view {
-      white-space: nowrap;
-      width: 100%;
-      /* 禁用滚动条样式 */
-      ::-webkit-scrollbar {
-        display: none;
-        width: 0 !important;
-        height: 0 !important;
-        background: transparent;
-      }
-      /* 消除底部边框线 */
-      border-bottom: none;
-      overflow: hidden;
-    }
-
-    .tabs-button-group {
-      display: flex;
-      padding: 0 24rpx;
-      height: 88rpx;
-      /* 确保没有边框 */
-      border-bottom: none;
-
-      .tab-button {
-        padding: 0 18rpx;
-        margin-right: 16rpx;
-        font-size: 28rpx;
-        color: #353D4B;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        transition: all 0.3s;
-        flex-shrink: 0;
-
-        &.active {
-          color: #317CFF;
-          font-weight: bold;
-        }
-
-        &.active::after {
-          content: '';
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          width: 100%;
-          height: 6rpx;
-          background-color: #317CFF;
-          border-radius: 3rpx;
-        }
-      }
-    }
-  }
-
-  .contract-list {
-    min-height: 100vh;
-    padding: 32rpx;
-    transition: all 0.3s;
-
-    &.active {
-      transform: translateX(58rpx);
-    }
-
-    .item-box {
-      position: relative;
-      margin-bottom: 24rpx;
-
-      .check-icon {
-        position: absolute;
-        left: -28rpx;
-        top: 50%;
-        transform: translate(-100%, -50%);
-      }
-
-      &.disabled {
-        opacity: 0.6;
-      }
-    }
-  }
-
-  .approval-entry {
-    display: flex;
-    align-items: center;
-    gap: 20rpx;
-    margin: 20rpx 28rpx 4rpx;
-    padding: 24rpx 26rpx;
-    border-radius: 16rpx;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
-    box-shadow: 0 6rpx 18rpx rgba(24, 37, 64, 0.06);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-
-    &.has-pending {
-      background: linear-gradient(180deg, #ffffff 0%, #fff8f7 100%);
-    }
-
-    &:active {
-      transform: scale(0.99);
-      box-shadow: 0 4rpx 12rpx rgba(24, 37, 64, 0.05);
-    }
-  }
-
-  .approval-icon-wrap {
-    position: relative;
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 68rpx;
-    height: 68rpx;
-    border-radius: 16rpx;
-    background: #eaf2ff;
-  }
-
-  .approval-red-dot {
-    position: absolute;
-    top: -3rpx;
-    right: -3rpx;
-    width: 16rpx;
-    height: 16rpx;
-    border: 4rpx solid #ffffff;
-    border-radius: 50%;
-    background: #f04438;
-  }
-
-  .approval-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .approval-title-row {
-    display: flex;
-    align-items: center;
-    gap: 14rpx;
-    min-width: 0;
-  }
-
-  .approval-title {
-    flex: 0 1 auto;
-    overflow: hidden;
-    color: #17233d;
-    font-size: 30rpx;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .approval-badge {
-    flex: 0 0 auto;
-    max-width: 190rpx;
-    overflow: hidden;
-    padding: 4rpx 12rpx;
-    border-radius: 999rpx;
-    background: #fff0ed;
-    color: #d92d20;
-    font-size: 22rpx;
-    font-weight: 600;
-    line-height: 30rpx;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .approval-desc {
-    margin-top: 6rpx;
-    overflow: hidden;
-    color: #667085;
-    font-size: 24rpx;
-    line-height: 34rpx;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .empty-container {
-    margin-top: 50rpx;
-
-    .btn-primary {
-      margin-top: 100rpx;
-      width: 598rpx;
-      height: 88rpx;
-      border-radius: 16rpx;
-      background: #317CFF;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 32rpx;
-      font-weight: bold;
-      box-shadow: 0 6rpx 12rpx rgba(255, 101, 101, 0.2);
-      transition: all 0.3s;
-
-      &:active {
-        transform: scale(0.98);
-        box-shadow: 0 3rpx 6rpx rgba(255, 101, 101, 0.1);
-      }
-    }
-  }
-
-  .batch-btn {
-    width: 100rpx;
-    height: 100rpx;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #317CFF, #317CFF);
-    color: white;
-    text-align: center;
-    font-size: 24rpx;
-    font-weight: bold;
-    position: fixed;
-    right: -170rpx;
-    bottom: calc(constant(safe-area-inset-bottom) + 274rpx);
-    bottom: calc(env(safe-area-inset-bottom) + 274rpx);
-    z-index: 99;
-    transition: all 0.3s;
-    box-shadow: 0 8rpx 16rpx rgba(255, 101, 101, 0.3);
-
-    &.show {
-      right: 46rpx;
-    }
-
-    &:active {
-      transform: scale(0.95);
-      box-shadow: 0 4rpx 8rpx rgba(255, 101, 101, 0.2);
-    }
-  }
-
-  .c-h {
-    height: 54rpx;
-  }
-
-  .check-box {
-    position: fixed;
-    width: 100%;
-    background: white;
-    bottom: 124rpx;
-    padding: 20rpx 30rpx;
-    transform: translateY(300rpx);
-    box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.05);
-
-    &.show {
-      transform: translateY(0);
-    }
-
-    .disabled {
-      opacity: 0.6;
-    }
-
-    transition: all 0.3s;
-
-    .icon {
-      height: 20px;
-    }
-
-    text {
-      color: #333333;
-      font-size: 28rpx;
-
-      &.num {
-        font-weight: bold;
-        color: #317CFF;
-      }
-    }
-
-    button {
-      line-height: 70rpx;
-      border-radius: 16rpx;
-      padding: 0 24rpx;
-      font-size: 30rpx;
-      margin-left: 28rpx;
-      color: white;
-      transition: all 0.3s;
-
-      &:active {
-        transform: scale(0.98);
-      }
-    }
-
-    button[type='primary'] {
-      background: #317CFF;
-      box-shadow: 0 4rpx 8rpx rgba(255, 101, 101, 0.2);
-    }
-
-    button[type='default'] {
-      border: 1px solid #e1ecff;
-      color: #666666;
-      margin-left: 14rpx;
-      background: rgba(255, 101, 101, 0.05);
-    }
-
-    button[disabled] {
-      opacity: 0.65;
-    }
-  }
-
-  @supports (bottom: constant(safe-area-inset-bottom)) {
-    .check-box {
-      bottom: calc(124rpx + constant(safe-area-inset-bottom) - 20rpx);
-    }
-    .c-h {
-      height: calc(54rpx + constant(safe-area-inset-bottom) - 20rpx);
-    }
-  }
-
-  @supports (bottom: env(safe-area-inset-bottom)) {
-    .check-box {
-      bottom: calc(124rpx + env(safe-area-inset-bottom) - 20rpx);
-    }
-    .c-h {
-      height: calc(54rpx + env(safe-area-inset-bottom) - 20rpx);
-    }
-  }
+  background: linear-gradient(180deg, var(--ds-color-tint), #edf4ff 270rpx, var(--ds-color-canvas) 480rpx);
+  color: var(--ds-color-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-size: 26rpx;
+  line-height: 1.45;
+  word-break: break-word;
 }
-
-// 二维码弹窗样式
-.qr-popup {
-  width: 600rpx;
-  background-color: #FFFFFF;
-  border-radius: 24rpx;
-  padding: 40rpx;
+.hub-body {
   box-sizing: border-box;
-
-  .qr-title {
-    font-size: 32rpx;
-    font-weight: bold;
-    color: #353D4B;
-    text-align: center;
-    margin-bottom: 30rpx;
-  }
-
-  .qr-content {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 20rpx;
-  }
-
-  .qr-tip {
-    font-size: 26rpx;
-    color: #6E7C93;
-    text-align: center;
-    margin-bottom: 30rpx;
-  }
-
-  .close-btn {
-    width: 100%;
-    height: 80rpx;
-    line-height: 80rpx;
-    background: #317CFF;
-    color: #FFFFFF;
-    border-radius: 16rpx;
-    font-size: 30rpx;
-    font-weight: bold;
-  }
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 30rpx 164rpx;
+  padding-bottom: calc(164rpx + env(safe-area-inset-bottom));
 }
+.hub-nav {
+  display: flex;
+  align-items: center;
+  box-sizing: content-box;
+  min-height: 66rpx;
+  padding: 26rpx 0 24rpx;
+  /* #ifdef H5 */
+  padding-top: calc(26rpx + env(safe-area-inset-top));
+  /* #endif */
+  font-size: 35rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.tap {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  &::after { border: none; }
+  &:active { opacity: .78; }
+  &:focus-visible { outline: 2px solid var(--ds-color-ink); outline-offset: 2px; }
+}
+.panel {
+  background: var(--ds-color-panel);
+  box-shadow: var(--ds-panel-shadow);
+}
+.contract-hub {
+  --ds-color-frosted: #{transparentize($uni-bg-color, .06)};
+  --ds-color-tint: #e1edff;
+  --ds-color-warm: #fff3da;
+  --ds-color-amber: #91500e;
+  --ds-color-outline: #{transparentize($uni-color-primary, .84)};
+}
+.footer-layer { position: relative; z-index: 20; }
+.filter-head { position: sticky; top: 0; z-index: 10; background: linear-gradient(var(--ds-color-tint), var(--ds-color-ice)); }
+.filter-width { max-width: 560px; margin: 0 auto; }
+.hub-nav { padding: 24rpx 30rpx 18rpx; padding-top: calc(24rpx + env(safe-area-inset-top)); justify-content: space-between; }
+.batch-btn {
+  flex: none;
+  padding: 0 20rpx;
+  min-height: 64rpx;
+  border-radius: 40rpx;
+  border: 1px solid var(--ds-color-outline);
+  color: var(--ds-color-action);
+  background: var(--ds-color-frosted);
+  box-shadow: 0 3px 9px rgba(24, 58, 130, .07);
+  font-size: 24rpx;
+  font-weight: 550;
+}
+.batch-icon { width: 32rpx; height: 32rpx; margin-right: 8rpx; }
+.filters {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32rpx 32rpx 0 0;
+  background: var(--ds-color-panel);
+  &::after { content: ''; position: absolute; top: 14rpx; right: 0; bottom: 0; width: 56rpx; pointer-events: none; background: linear-gradient(90deg, transparent, var(--ds-color-panel)); }
+}
+.tabs-scroll-view { width: 100%; white-space: nowrap; }
+.filter-strip { display: inline-flex; align-items: center; padding: 4rpx 54rpx 4rpx 20rpx; }
+.tab-button {
+  flex: none;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 22rpx;
+  white-space: nowrap;
+  color: var(--ds-color-muted);
+  font-size: 26rpx;
+  &:focus-visible { outline-offset: -3px; }
+  &.active { color: var(--ds-color-action); font-weight: 650; background: var(--ds-color-ice); height: 62rpx; border-radius: 32rpx; }
+}
+.hub-body { padding-top: 24rpx; }
+.approval-entry { position: relative; display: flex; align-items: center; padding: 22rpx 64rpx 22rpx 24rpx; margin-bottom: 22rpx; gap: 16rpx; border-radius: 26rpx; }
+.approval-link { position: absolute; top: 0; left: 0; width: 100%; height: 100%; justify-content: flex-end; padding-right: 24rpx; border-radius: inherit; }
+.approval-tile { display: flex; align-items: center; justify-content: center; width: 78rpx; height: 78rpx; flex: none; background: var(--ds-color-ice); border-radius: 24rpx; }
+.approval-icon { width: 48rpx; height: 48rpx; }
+.approval-copy { flex: 1; min-width: 0; }
+.approval-title { display: block; font-size: 29rpx; font-weight: 650; }
+.approval-desc { display: block; margin-top: 3rpx; font-size: 22rpx; color: var(--ds-color-muted); }
+.has-pending {
+  box-shadow: 0 8px 24px rgba(24, 58, 130, .055), 0 0 0 1px rgba(213, 144, 44, .2);
+  background-image: radial-gradient(ellipse at 94% 100%, rgba(255, 218, 142, .25), transparent 65%);
+  .approval-tile { background: var(--ds-color-warm); }
+}
+.approval-badge { display: flex; align-items: center; gap: 8rpx; padding: 6rpx 16rpx; border-radius: 32rpx; color: var(--ds-color-amber); background: var(--ds-color-warm); font-size: 22rpx; flex: none; }
+.badge-count { font: 650 30rpx/1.2 var(--ds-font-data); font-variant-numeric: tabular-nums; }
+.arrow { flex: none; width: 24rpx; height: 24rpx; }
+.item-box { position: relative; }
+.choosing { padding: 0 0 120rpx 56rpx; }
+.check-icon { box-sizing: border-box; width: 38rpx; height: 38rpx; border-radius: 50%; border: 1px solid var(--ds-color-muted); }
+.item-box .check-icon { position: absolute; top: 50%; left: -54rpx; transform: translateY(-50%); }
+.checked { border: none; }
+.tick { display: block; width: 100%; height: 100%; }
+.disabled .check-icon { background: var(--ds-color-line); opacity: .62; }
+.empty-container { display: flex; flex-direction: column; align-items: center; padding: 10vh 0 36rpx; }
+.empty-art { width: 340rpx; height: 264rpx; }
+.empty-title { font-size: 34rpx; font-weight: 650; margin-top: 28rpx; }
+.empty-copy { color: var(--ds-color-muted); margin: 12rpx 0 38rpx; }
+.primary, .close-btn {
+  justify-content: center;
+  color: var(--ds-color-panel);
+  background-image: linear-gradient(135deg, rgba(8, 38, 122, .18), rgba(8, 38, 122, .04)), var(--ds-metal);
+  padding: 0 56rpx;
+  border-radius: 52rpx;
+  min-height: 88rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+.batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  position: fixed;
+  z-index: 11;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: auto;
+  left: 0;
+  right: 0;
+  bottom: calc(142rpx + env(safe-area-inset-bottom));
+  background: var(--ds-color-frosted);
+  box-shadow: var(--ds-shadow-nav);
+  border-radius: 26rpx;
+  padding: 14rpx 28rpx;
+  /* #ifdef H5 */
+  backdrop-filter: blur(16px);
+  /* #endif */
+  .tap { min-height: 76rpx; }
+  .primary { margin-left: auto; padding: 0 28rpx; font-size: 26rpx; }
+  .primary[disabled] { opacity: .56; }
+  .badge-count { color: var(--ds-color-action); }
+}
+.select-all { gap: 10rpx; }
+.clear { padding: 0 10rpx; color: var(--ds-color-muted); }
+.qr-popup { background: var(--ds-color-panel); border-radius: 32rpx; width: 680rpx; max-width: 96vw; padding: 36rpx 12rpx; box-sizing: border-box; text-align: center; }
+.qr-title { font-size: 34rpx; font-weight: 650; }
+.qr-content { display: flex; justify-content: center; margin: 18rpx 0; }
+.qr-tip { color: var(--ds-color-muted); margin-bottom: 24rpx; }
+.close-btn { width: 86%; line-height: 88rpx; }
 </style>

@@ -1,118 +1,48 @@
 <template>
-  <view class="swiper-box">
-    <swiper class="swiper" circular @change="swiperChange" autoplay interval="5000">
-      <swiper-item v-for="(item, index) in bannerItems" :key="index">
-        <image class="img-banner" :src="item.img" @error="handleBannerError(index)"></image>
-      </swiper-item>
-    </swiper>
-    <!-- Banner指示点 -->
-    <view class="swiper-dots">
-      <view
-        v-for="(item, index) in bannerItems"
-        :key="index"
-        class="dot"
-        :class="{ 'dot-active': index === activeIndex }"
-      ></view>
-    </view>
-  </view>
+  <swiper class="slides" :circular="sources.length > 1" :autoplay="sources.length > 1 && !reduceMotion"
+    :interval="5000" :indicator-dots="sources.length > 1" indicator-active-color="white"
+    indicator-color="rgba(255,255,255,.45)" :current="current" @change="onChange">
+    <swiper-item v-for="image in sources" :key="image">
+      <image class="banner-image" :src="image" :data-source="image" mode="aspectFill" @error="handleBannerError" />
+    </swiper-item>
+  </swiper>
 </template>
 
 <script>
-import { mapState } from 'vuex';
-
-const DEFAULT_HOME_BANNER_IMAGES = ['https://resource.yi-types.com/new-sign/banner.webp'];
-
-function normalizeBannerImages(value) {
-  let items = value;
-  if (typeof value === 'string') {
-    const raw = value.trim();
-    if (!raw) {
-      items = [];
-    } else {
-      try {
-        items = JSON.parse(raw);
-      } catch (error) {
-        items = raw.split(/\r?\n|,/);
-      }
-    }
-  }
-  if (!Array.isArray(items)) {
-    items = [];
-  }
-  return items.map(item => String(item || '').trim()).filter(Boolean);
-}
-
 export default {
+  props: { sources: { type: Array, required: true } },
   data() {
-    return {
-      activeIndex: 0,
-      failedBannerIndexes: {},
-    };
+    return { current: 0, reduceMotion: false };
   },
-  computed: {
-    ...mapState(['brandConfig']),
-    bannerImages() {
-      const images = normalizeBannerImages((this.brandConfig || {}).homeBannerImages);
-      return images.length ? images : DEFAULT_HOME_BANNER_IMAGES;
-    },
-    bannerItems() {
-      const fallback = DEFAULT_HOME_BANNER_IMAGES;
-      return this.bannerImages.map((img, index) => ({
-        img: this.failedBannerIndexes[index] ? fallback[0] : img,
-      }));
-    },
+  watch: {
+    sources() { this.current = 0; },
+  },
+  mounted() {
+    // #ifdef H5
+    this.reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // #endif
   },
   methods: {
-    handleBannerError(index) {
-      this.$set(this.failedBannerIndexes, index, true);
+    handleBannerError(event) {
+      this.$emit('failed', event.currentTarget.dataset.source);
     },
-    swiperChange({ detail }) {
-      this.activeIndex = detail.current;
-    }
-  }
+    onChange(event) {
+      this.current = event.detail.current;
+    },
+  },
 };
 </script>
 
 <style lang="scss" scoped>
-.swiper-box {
-  overflow: hidden;
+.slides {
   position: relative;
-  height: 260rpx;
   width: 100%;
-  z-index: 2;
-  margin: 0;
-  padding: 0;
-
-  .swiper,
-  .img-banner {
-    width: 100%;
-    height: 100%;
-  }
-
-  .swiper-dots {
-    position: absolute;
-    bottom: 28rpx;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    justify-content: center;
-    z-index: 10;
-  }
-
-  .dot {
-    margin-right: 8rpx;
-    width: 20rpx;
-    height: 8rpx;
-    background: #FFFFFF;
-    border-radius: 4rpx;
-
-    &:last-child {
-      margin-right: 0;
-    }
-  }
-
-  .dot-active {
-    background: #317CFF;
-  }
+  height: var(--ds-banner-height, 276rpx);
+  overflow: hidden;
+  margin-bottom: var(--ds-gap, 18rpx);
+  border-radius: var(--ds-banner-radius, 12px);
+  box-shadow: var(--ds-banner-shadow, none);
+  background: var(--ds-color-paper, aliceblue);
 }
+.banner-image { display: block; width: 100%; height: 100%; }
 </style>

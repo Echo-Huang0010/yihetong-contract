@@ -11,7 +11,7 @@
       <view class="status-icon">
         <uni-icons v-if="authState === 2" type="checkmarkempty" size="60" color="#52c41a"></uni-icons>
         <uni-icons v-else-if="authState === 3" type="closeempty" size="60" color="#f5222d"></uni-icons>
-        <image v-else src="/static/legacy/asset-origin-a/images/loading.gif" class="loading-icon"></image>
+        <image v-else src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/loading.gif" class="loading-icon"></image>
       </view>
       
       <view class="waiting-title color-base bold text-32">{{ statusTitle }}</view>
@@ -34,6 +34,7 @@
 <script>
 import { mapState, mapActions } from 'vuex';
 import userInfoApi from '@/api/api.js';
+import { isServerPersonalAuthVerified } from '@/utils/personal-auth-state.js';
 
 export default {
   data() {
@@ -113,45 +114,46 @@ export default {
     },
     
     checkStatus() {
-      // 调用用户信息接口获取认证状态
-      this.syncAuthState().then(() => this.uinfo()).then(() => {
-        console.log('当前认证状态:', this.userInfo.authentication);
-        
-        // 检查认证状态
-        if (this.userInfo && this.userInfo.authentication) {
-          // 认证成功
-          this.authState = 2;
-          this.statusTitle = '认证成功';
-          this.statusText = '恭喜您，认证已成功完成！';
-          this.btnText = '继续';
-          
-          // 设置本地缓存，标记认证成功
-          if (this.contractId) {
-            uni.setStorageSync('auth_success_' + this.contractId, true);
+      // 同时消费服务端 getAuthState（确认 localAuthState === 3）与刷新后的 uinfo，严禁乐观标记成功
+      return this.syncAuthState()
+        .then(authStateRes => {
+          this.authObj = authStateRes || null;
+          return this.uinfo().then(freshUserInfo => ({
+            authStateRes,
+            userInfo: freshUserInfo !== undefined ? freshUserInfo : this.userInfo,
+          }));
+        })
+        .then(({ authStateRes, userInfo }) => {
+          console.log('当前认证状态:', authStateRes, userInfo && userInfo.authentication);
+
+          // 仅当服务端认证状态与刷新后的用户信息均确认通过时，才标记认证成功
+          if (isServerPersonalAuthVerified(authStateRes, userInfo)) {
+            // 认证成功
+            this.authState = 2;
+            this.statusTitle = '认证成功';
+            this.statusText = '恭喜您，认证已成功完成！';
+            this.btnText = '继续';
+
+            // 停止轮询
+            if (this.pollTimer) {
+              clearInterval(this.pollTimer);
+              this.pollTimer = null;
+            }
+
+            // 1.5秒后自动跳转
+            console.log('认证成功，准备自动跳转');
+            setTimeout(() => {
+              console.log('执行自动跳转');
+              this.forceNavigate();
+            }, 1500);
           } else {
-            // 没有合同ID，设置一个通用的认证成功标记
-            uni.setStorageSync('auth_success_general', true);
+            // 认证中或尚未确认完成，继续轮询
+            this.statusText = `正在同步认证结果(${this.pollCount + 1}/${this.maxPollCount})...`;
           }
-          
-          // 停止轮询
-          if (this.pollTimer) {
-            clearInterval(this.pollTimer);
-            this.pollTimer = null;
-          }
-          
-          // 1.5秒后自动跳转
-          console.log('认证成功，准备自动跳转');
-          setTimeout(() => {
-            console.log('执行自动跳转');
-            this.forceNavigate();
-          }, 1500);
-        } else {
-          // 认证中或失败，继续轮询
-          this.statusText = `正在同步认证结果(${this.pollCount+1}/${this.maxPollCount})...`;
-        }
-      }).catch(err => {
-        console.error('获取用户信息失败:', err);
-      });
+        })
+        .catch(err => {
+          console.error('获取用户信息失败:', err);
+        });
     },
     
     // 添加强制跳转方法，确保能关闭页面

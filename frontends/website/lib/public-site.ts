@@ -1,18 +1,15 @@
 const publicSectionHashes = new Set([
   '#top',
-  '#features',
-  '#advantages',
-  '#industries',
-  '#showcase',
   '#platform-access',
-  '#tech',
-  '#version-compare',
+  '#features',
+  '#workflow',
+  '#showcase',
   '#cta',
 ])
 
 export function resolvePublicHref(value: string | undefined, fallback: string) {
   const href = String(value || '').trim()
-  if (!href) return fallback
+  if (!href || /hx_qrcode_git/i.test(href)) return fallback
   if (publicSectionHashes.has(href)) return href
   if (/^\/(?!\/)/.test(href)) {
     return href

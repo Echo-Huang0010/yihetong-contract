@@ -91,7 +91,7 @@ export default {
         this.isCompanyAuth = this.authSource === 'company';
         this.isAuthPath = this.authSource === 'personal';
         this.isSignPath = this.authSource === 'sign';
-      } else if (this.isExternalSignUrl(this.path)) {
+      } else if (this.isOpenPlatformSignUrl(this.path)) {
         this.isSignPath = true;
       } else if (
         this.path.includes('/auth/') ||
@@ -154,7 +154,7 @@ export default {
       return this.uinfo();
     },
 
-    isExternalSignUrl(url) {
+    isOpenPlatformSignUrl(url) {
       const value = String(url || '');
       return (
         value.includes('/mesign/') ||

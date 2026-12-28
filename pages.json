@@ -11,13 +11,17 @@
       "path": "pages/home/index",
       "style": {
         "navigationBarTitleText": "",
-        "navigationStyle": "custom"
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#dcebff",
+        "backgroundColorTop": "#dcebff"
       }
     },
     {
       "path": "pages/contract/index",
       "style": {
         "navigationBarTitleText": "合同管理",
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#e1edff",
         "enablePullDownRefresh": true
       }
     },
@@ -25,6 +29,8 @@
       "path": "pages/user/index",
       "style": {
         "navigationBarTitleText": "我的",
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#e1edff",
         "enablePullDownRefresh": false
       }
     },
@@ -32,6 +38,8 @@
       "path": "pages/ai/index",
       "style": {
         "navigationBarTitleText": "服务助手",
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#e1edff",
         "enablePullDownRefresh": false,
         "backgroundColor": "#E4EEFF",
         "backgroundColorTop": "#E4EEFF",
@@ -49,6 +57,8 @@
       "path": "pages/login/login",
       "style": {
         "navigationBarTitleText": "登录",
+        "navigationStyle": "custom",
+        "navigationBarBackgroundColor": "#e1edff",
         "enablePullDownRefresh": false
       }
     }
@@ -433,6 +443,13 @@
           "path": "buy",
           "style": {
             "navigationBarTitleText": "购买套餐",
+            "enablePullDownRefresh": false
+          }
+        },
+        {
+          "path": "commercialPortal",
+          "style": {
+            "navigationBarTitleText": "商业平台兑换",
             "enablePullDownRefresh": false
           }
         }

@@ -74,7 +74,7 @@
                   ></image>
                   <image src="@/static/idcard-border.png" mode="widthFix"></image>
 
-                  <image src="/static/legacy/asset-origin-a/images/add-icon.png" mode="widthFix" class="icon-tianjia"></image>
+                  <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/add-icon.png" mode="widthFix" class="icon-tianjia"></image>
                 </view>
               </view>
               <view class="idcard-back">
@@ -86,40 +86,40 @@
                     :src="tempPicPaths.back"
                     mode="aspectFit"
                   ></image>
-                  <image v-else class="car" src="/static/legacy/asset-origin-a/images/idcard-back.png" mode="aspectFit"></image>
+                  <image v-else class="car" src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/idcard-back.png" mode="aspectFit"></image>
                   <image src="@/static/idcard-border.png" mode="widthFix"></image>
-                  <image src="/static/legacy/asset-origin-a/images/add-icon.png" mode="widthFix" class="icon-tianjia"></image>
+                  <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/add-icon.png" mode="widthFix" class="icon-tianjia"></image>
                 </view>
               </view>
             </template>
             <view class="step-2" v-if="step == 2">
               <view>人脸识别</view>
               <view class="Compared-box flex-ct" @click="startSoterAuthentication">
-                <image src="/static/legacy/asset-origin-a/images/compared-box.png" mode="widthFix"></image>
+                <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/compared-box.png" mode="widthFix"></image>
                 <view class="tips">点击进行识别</view>
               </view>
               <view>拍摄需知</view>
               <view class="tip">请您本人亲自完成，请将脸部置于提示框内，并按提示做动作。</view>
               <view class="mude flex-sb">
                 <view class="model">
-                  <image src="/static/legacy/asset-origin-a/images/compared-1.png" mode="heightFix"></image>
+                  <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/compared-1.png" mode="heightFix"></image>
                   <image class="right" src="@/static/right.png" mode="heightFix"></image>
                   <view>正对手机</view>
                 </view>
                 <view class="model">
-                  <image src="/static/legacy/asset-origin-a/images/compared-2.png" mode="heightFix"></image>
+                  <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/compared-2.png" mode="heightFix"></image>
                   <image class="right" src="@/static/right.png" mode="heightFix"></image>
                   <view>光线充足</view>
                 </view>
                 <view class="model">
-                  <image src="/static/legacy/asset-origin-a/images/compared-3.png" mode="heightFix"></image>
+                  <image src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/compared-3.png" mode="heightFix"></image>
                   <image class="right" src="@/static/right.png" mode="heightFix"></image>
                   <view>放慢动作</view>
                 </view>
               </view>
             </view>
             <view class="step-3" v-if="step == 3">
-              <image class="authenticating-img" src="/static/legacy/asset-origin-a/images/authenticating.png"></image>
+              <image class="authenticating-img" src="/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/authenticating.png"></image>
               <view class="authenticating-tips">
                 <view>认证中</view>
                 <text>已提交申请，等待后台处理</text>
@@ -272,10 +272,6 @@ export default {
       individualFace3Factors(data).then(res => {
         console.log('res :', res);
         that.step = 3;
-        
-        if (that.originType && that.originType === 'sign' && that.contractId) {
-          uni.setStorageSync('auth_success_' + that.contractId, true);
-        }
       });
     },
   },

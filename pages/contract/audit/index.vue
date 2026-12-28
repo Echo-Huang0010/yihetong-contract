@@ -29,7 +29,12 @@
                 <image class="upload-icon" src="https://resource.yi-types.com/new-sign/ic_upload_file.webp" mode="aspectFit" />
               </view>
               <view class="upload-text">点击上传需要审查的合同文件</view>
+              <!-- #ifdef H5 -->
+              <view class="upload-tip">支持 PDF、DOC、DOCX、TXT 格式</view>
+              <!-- #endif -->
+              <!-- #ifndef H5 -->
               <view class="upload-tip">支持 PDF、DOCX、TXT 格式</view>
+              <!-- #endif -->
             </view>
           </view>
           
@@ -133,7 +138,7 @@ export default {
       // #ifdef H5
       uni.chooseFile({
         count: 1,
-        extension: ['.pdf', '.docx', '.txt'],
+        extension: ['.pdf', '.doc', '.docx', '.txt'],
         success: (res) => {
           if (res.tempFiles[0]) {
             if (res.tempFiles[0].size / 1024 / 1024 > 5) {
@@ -253,7 +258,7 @@ export default {
             '- 以「风险等级（高 / 中 / 低）+ 问题描述 + 法律依据 + 修改建议」的格式列出所有问题\n' +
             '- 若存在需重点关注的法律风险，请单独标注并说明潜在后果\n' +
             '- 对修改后的合同条款提供优化示例',
-        });
+        }, { silent: true });
         
         uni.hideLoading();
         this.auditing = false;
@@ -281,8 +286,11 @@ export default {
       } catch (err) {
         uni.hideLoading();
         this.auditing = false;
+        const message = err && err.message
+          ? String(err.message).trim()
+          : '审查失败，请重试';
         uni.showToast({
-          title: '审查失败，请重试',
+          title: message || '审查失败，请重试',
           icon: 'none'
         });
         console.error('审查失败:', err);

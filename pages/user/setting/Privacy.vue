@@ -325,7 +325,7 @@ export default {
 <style lang="scss" scoped>
 .page {
   padding: 32rpx;
-  // background: url('/static/legacy/asset-origin-a/images/ImgBackWatermark.png');
+  // background: url('/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/ImgBackWatermark.png');
   // background-repeat: repeat-y;
   // background-attachment: fixed;
   // background-size: 100%;

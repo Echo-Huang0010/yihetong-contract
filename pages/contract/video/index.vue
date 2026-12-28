@@ -80,8 +80,9 @@
           <cover-view class="contract-video-recording-dot"></cover-view>
           <cover-view class="text-26">{{ recordingTime }}s</cover-view>
         </cover-view>
-        <cover-view class="contract-video-evidence-overlay" v-if="isRecording && (audioUrl || question)">
+        <cover-view class="contract-video-evidence-overlay" v-if="shouldShowEvidenceOverlay">
           <cover-view class="contract-video-evidence-title">提示内容录制中</cover-view>
+          <cover-view class="contract-video-evidence-close" @click.stop="hideEvidenceOverlay">收起</cover-view>
           <cover-view class="contract-video-evidence-audio" v-if="audioUrl">
             <cover-view class="contract-video-evidence-label">{{ audioPlaying ? '语音播放中' : '语音提示' }}</cover-view>
             <cover-view class="contract-video-evidence-track">
@@ -181,9 +182,13 @@ export default {
       questionLines: [],
       currentQuestionLine: -1,
       questionScrollTop: 0,
+      evidenceOverlayVisible: true,
     };
   },
   computed: {
+    shouldShowEvidenceOverlay() {
+      return this.isRecording && this.evidenceOverlayVisible && (this.audioUrl || this.question);
+    },
     cameraAudioProgressPercent() {
       const progress = Math.max(0, Math.min(1000, this.audioProgress || 0));
       return Math.round(progress / 10);
@@ -342,6 +347,7 @@ export default {
         success: () => {
           that.isRecording = true;
           that.recordingTime = 0;
+          that.evidenceOverlayVisible = true;
           that.startPromptAudioForRecording();
           that.recordingTimer = setInterval(() => {
             that.recordingTime++;
@@ -509,6 +515,7 @@ export default {
       this.audioContext.onEnded(() => {
         that.audioPlaying = false;
         that.audioProgress = 1000;
+        that.evidenceOverlayVisible = false;
         if (that.audioUpdateTimer) {
           clearInterval(that.audioUpdateTimer);
           that.audioUpdateTimer = null;
@@ -603,6 +610,7 @@ export default {
       }
     },
     startPromptAudioForRecording() {
+      this.evidenceOverlayVisible = true;
       if (!this.audioUrl) {
         this.currentQuestionLine = this.questionLines && this.questionLines.length ? 0 : -1;
         this.questionScrollTop = 0;
@@ -656,6 +664,10 @@ export default {
       this.audioSeeking = false;
       this.currentQuestionLine = this.questionLines && this.questionLines.length ? 0 : -1;
       this.questionScrollTop = 0;
+      this.evidenceOverlayVisible = true;
+    },
+    hideEvidenceOverlay() {
+      this.evidenceOverlayVisible = false;
     },
     onAudioSeek(e) {
       this.audioSeeking = false;
@@ -951,7 +963,7 @@ export default {
   position: absolute;
   left: 24rpx;
   right: 24rpx;
-  bottom: 24rpx;
+  bottom: 96rpx;
   padding: 18rpx;
   border-radius: 16rpx;
   background-color: rgba(0, 0, 0, 0.58);
@@ -961,7 +973,22 @@ export default {
 .contract-video-evidence-title {
   font-size: 24rpx;
   font-weight: 600;
+  margin-right: 96rpx;
   margin-bottom: 10rpx;
+}
+
+.contract-video-evidence-close {
+  position: absolute;
+  top: 14rpx;
+  right: 16rpx;
+  min-width: 72rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  border-radius: 20rpx;
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 22rpx;
 }
 
 .contract-video-evidence-audio {

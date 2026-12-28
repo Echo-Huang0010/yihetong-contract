@@ -409,13 +409,14 @@ export default {
           return;
         }
 
-        // 检查本地缓存中是否有标记，表示已经认证成功
-        const authSuccess = uni.getStorageSync('auth_success_' + that.contractId);
-
-        // 如果已认证或缓存中有标记，则直接进入签署流程
-        if (that.userInfo.authentication || authSuccess) {
-          // 设置认证成功标记，避免再次提示
-          uni.setStorageSync('auth_success_' + that.contractId, true);
+        // 严格依赖刷新后的服务端认证状态，禁止本地 auth_success_* 缓存短路放行
+        const localAuthIncomplete =
+          that.authObj &&
+          !that.authObj.__loadFailed &&
+          that.authObj.localAuthState !== undefined &&
+          that.authObj.localAuthState !== null &&
+          Number(that.authObj.localAuthState) !== 3;
+        if (that.userInfo && that.userInfo.authentication && !localAuthIncomplete) {
 
           const currentSigner = that.signersList.find(item => item.phone === that.userInfo.phone);
           // 公司
@@ -552,19 +553,72 @@ export default {
         // #endif
         // #ifdef H5
         if (typeof window !== 'undefined') {
-          const opened = window.open(url, '_blank');
-          if (!opened) {
+          const previewUrl = this.getH5PdfPreviewUrl(url);
+          if (!previewUrl) {
             uni.showToast({
-              title: '无法打开合同文件，请检查浏览器弹窗权限或使用小程序查看',
+              title: '合同文件地址无效，请刷新后重试',
               icon: 'none',
             });
+            return;
           }
+          const opened = window.open('', '_blank');
+          if (!opened) {
+            uni.showToast({
+              title: '浏览器阻止了新窗口，请允许弹窗后重试',
+              icon: 'none',
+            });
+            return;
+          }
+          this.openH5PdfPreview(previewUrl, opened);
         }
         // #endif
       } else {
         // this.common.showToast('合同暂未签署完成');
       }
     },
+    // #ifdef H5
+    getH5PdfPreviewUrl(url) {
+      const source = String(url || '').trim();
+      if (!source || !/^https?:\/\//i.test(source)) {
+        return '';
+      }
+      const proxyPrefix = `${config.getBaseUrl()}/upload/v1/pdf`;
+      if (source.indexOf(proxyPrefix) === 0) {
+        return source;
+      }
+      return `${proxyPrefix}?url=${encodeURIComponent(source)}`;
+    },
+    async openH5PdfPreview(previewUrl, openedWindow) {
+      try {
+        openedWindow.document.title = '合同文件加载中';
+        openedWindow.document.body.textContent = '合同文件加载中，请稍候…';
+        const response = await window.fetch(previewUrl, {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: { Accept: 'application/pdf' },
+        });
+        const contentType = String(response.headers.get('content-type') || '').toLowerCase();
+        if (!response.ok || !contentType.includes('application/pdf')) {
+          throw new Error('pdf_response_invalid');
+        }
+        const blob = await response.blob();
+        if (!blob.size) {
+          throw new Error('pdf_empty');
+        }
+        const objectUrl = window.URL.createObjectURL(blob);
+        openedWindow.location.replace(objectUrl);
+        window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 60000);
+      } catch (error) {
+        if (openedWindow && !openedWindow.closed) {
+          openedWindow.close();
+        }
+        uni.showToast({
+          title: '合同文件加载失败，请刷新后重试',
+          icon: 'none',
+        });
+      }
+    },
+    // #endif
     getUserInfo() {
       return userInfoApi
         .contractDetails({

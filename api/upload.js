@@ -1,5 +1,30 @@
 import config from '@/config/index.js';
 import store from '../store/index.js';
+import { parseUploadResponse } from '@/utils/upload-response.js';
+
+function handleUploadSuccess(uploadFileRes, resolve, reject) {
+  const parsed = parseUploadResponse(uploadFileRes);
+  if (parsed.ok) {
+    resolve(parsed.data);
+    return;
+  }
+  const message = parsed.message || '上传失败！';
+  uni.showToast({
+    title: message,
+    icon: 'none',
+  });
+  reject(new Error(message));
+}
+
+function handleUploadFail(res, reject) {
+  const message = '上传失败，请检查网络';
+  uni.showToast({
+    title: message,
+    icon: 'none',
+  });
+  reject(new Error((res && res.errMsg) || message));
+}
+
 export function upload(file, url = '/upload/v1') {
   // #ifdef MP-WEIXIN
   url = config.getBaseUrl() + url;
@@ -41,31 +66,10 @@ export function upload(file, url = '/upload/v1') {
         'x-access-token': store.state.token,
       },
       success: function(uploadFileRes) {
-        if (uploadFileRes.data) {
-          if (typeof uploadFileRes.data == 'string')
-            uploadFileRes.data = JSON.parse(uploadFileRes.data);
-          if (uploadFileRes.data.data) resolve(uploadFileRes.data.data);
-          else {
-            reject();
-            uni.showToast({
-              title: uploadFileRes.data && uploadFileRes.data.message,
-              icon: 'none',
-            });
-          }
-        } else {
-          reject();
-          uni.showToast({
-            title: '上传失败！',
-            icon: 'none',
-          });
-        }
+        handleUploadSuccess(uploadFileRes, resolve, reject);
       },
       fail(res) {
-        reject(res);
-        uni.showToast({
-          title: '上传失败，请检查网络',
-          icon: 'none',
-        });
+        handleUploadFail(res, reject);
       },
     });
     // #endif
@@ -89,29 +93,12 @@ export function upload(file, url = '/upload/v1') {
             'x-access-token': store.state.token
           },
           success: function(uploadFileRes) {
-            if (uploadFileRes.data) {
-              if (typeof uploadFileRes.data == 'string')
-                uploadFileRes.data = JSON.parse(uploadFileRes.data);
-              if (uploadFileRes.data.data) resolve(uploadFileRes.data.data);
-              else {
-                reject();
-                uni.showToast({
-                  title: uploadFileRes.data && uploadFileRes.data.message,
-                  icon: 'none',
-                });
-              }
-            } else {
-              reject();
-              uni.showToast({
-                title: '上传失败！',
-                icon: 'none',
-              });
-            }
+            handleUploadSuccess(uploadFileRes, resolve, reject);
           },
           fail: function(res) {
             console.log('fail');
-            reject();
             console.log(res);
+            handleUploadFail(res, reject);
           },
         });
       },
@@ -125,31 +112,10 @@ export function upload(file, url = '/upload/v1') {
             'x-access-token': store.state.token,
           },
           success: function(uploadFileRes) {
-            if (uploadFileRes.data) {
-              if (typeof uploadFileRes.data == 'string')
-                uploadFileRes.data = JSON.parse(uploadFileRes.data);
-              if (uploadFileRes.data.data) resolve(uploadFileRes.data.data);
-              else {
-                reject();
-                uni.showToast({
-                  title: (uploadFileRes.data && uploadFileRes.data.message) || '上传失败！',
-                  icon: 'none',
-                });
-              }
-            } else {
-              reject();
-              uni.showToast({
-                title: '上传失败！',
-                icon: 'none',
-              });
-            }
+            handleUploadSuccess(uploadFileRes, resolve, reject);
           },
           fail(res) {
-            reject(res);
-            uni.showToast({
-              title: '上传失败，请检查网络',
-              icon: 'none',
-            });
+            handleUploadFail(res, reject);
           },
         });
       },

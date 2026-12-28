@@ -219,6 +219,7 @@ import {
   mergeApprovalSignerSnapshot,
   findMissingTemplateSigner,
 } from '@/utils/templateSigner.js';
+import { classifySubjectAuthState } from '@/utils/subject-auth-state.js';
 // const FileSystemManager = wx.getFileSystemManager()
 export default {
   components: { addSigner },
@@ -280,10 +281,10 @@ export default {
     that = this;
     uni.setStorageSync('signing', true);
     const endTime = this.GetDateStr(0);
-    that.end = this.GetDateStr(90).replace(' 23:59:59', '')
+    that.end = this.GetDateStr(89).replace(' 23:59:59', '')
     // this.form.endTime = endTime;
     this.getCurrentState();
-    if (that.userInfo.authentication && that.userInfo.companyAccountId) {
+    if (that.userInfo.companyId) {
       that.getCurrentCompanyState();
     }
     setTimeout(() => {
@@ -541,6 +542,14 @@ export default {
     init() {
       this.uinfo();
     },
+    async refreshSignContext(silent = true) {
+      try {
+        await this.uinfo({ silent });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
     change(e) {
       this.form.endTime = e.detail.value + ' 23:59:59';
     },
@@ -551,63 +560,33 @@ export default {
       // globalAuthState 全局认证状态
       // 1:需重新认证 (有authUrl直接跳转)
       // 3:认证中 (判断是否有authUrl，如果有就是认证到一半的用户，直接跳转authUrl继续认证即可，如果没有就是回调还没有回来，刷新认证状态即可)
-      let flag = true;
-      switch (obj && obj.globalAuthState) {
-        case 1:
-          if (obj && obj.authUrl) {
-            uni.showModal({
-              content: `由于签署渠道变更，需要重新认证${type === 'person' ? '用户' : '企业'}`,
-              confirmText: '去认证',
-              confirmColor: '#FF6565',
-              success: function (res) {
-                if (res.confirm) {
-                  uni.redirectTo({
-                    url: '/pages/user/company/authorize?path=' + encodeURIComponent(obj && obj.authUrl),
-                  });
-                }
-              },
-            });
-            flag = false;
-          }
-          break;
-        case 3:
-          if (obj && obj.authUrl) {
-            uni.showModal({
-              content: `${type === 'person' ? '用户' : '企业'}认证中，请稍后再试`,
-              confirmText: '继续认证',
-              confirmColor: '#FF6565',
-              success: function (res) {
-                if (res.confirm) {
-                  uni.redirectTo({
-                    url: '/pages/user/company/authorize?path=' + encodeURIComponent(obj && obj.authUrl),
-                  });
-                }
-              },
-            });
-            flag = false;
-          } else {
-            uni.showModal({
-              content: `${type === 'person' ? '用户' : '企业'}认证中，请稍后再试`,
-              confirmText: '刷新状态',
-              confirmColor: '#FF6565',
-              success: function (res) {
-                if (res.confirm) {
-                  if (type === 'person') {
-                    that.getCurrentState();
-                  } else {
-                    that.getCurrentCompanyState();
-                  }
-                }
-              },
-            });
-            flag = false;
-          }
-          break;
-        default:
-          break;
+      const state = classifySubjectAuthState(obj);
+      if (state === 'authenticated') return true;
+      if (state === 'load_failed') {
+        uni.showToast({ title: '认证状态获取失败，请稍后重试', icon: 'none' });
+        return false;
       }
-
-      return flag;
+      const pending = state === 'pending';
+      uni.showModal({
+        content: pending
+          ? `${type === 'person' ? '用户' : '企业'}认证中，请稍后再试`
+          : `${type === 'person' ? '用户' : '企业'}尚未完成认证`,
+        confirmText: obj && obj.authUrl ? (pending ? '继续认证' : '去认证') : '刷新状态',
+        confirmColor: '#FF6565',
+        success: function (res) {
+          if (!res.confirm) return;
+          if (obj && obj.authUrl) {
+            uni.redirectTo({
+              url: '/pages/user/company/authorize?path=' + encodeURIComponent(obj.authUrl),
+            });
+          } else if (type === 'person') {
+            that.getCurrentState();
+          } else {
+            that.getCurrentCompanyState();
+          }
+        },
+      });
+      return false;
     },
     saveDraft() {
       if (this.templateLoadError || !this.form.pdfUrl) {
@@ -677,27 +656,36 @@ export default {
         });
       }
     },
-    submit() {
+    async submit() {
       let personFlag = true;
       let companyFlag = true;
       if (this.templateLoadError || !this.form.pdfUrl) {
         uni.showToast({ title: this.templateLoadError || '模板PDF未生成，暂不能发起', icon: 'none' });
         return;
       }
-      // 未认证
-      if (!this.userInfo.authentication) {
-        this.common.showAuthModal('?originType=sign');
+      const contextReady = await this.refreshSignContext(false);
+      if (!contextReady) {
         return;
       }
+      const authTasks = [this.getCurrentState()];
+      if (this.userInfo && this.userInfo.companyId) {
+        authTasks.push(this.getCurrentCompanyState());
+      } else {
+        this.authCompanyObj = {};
+      }
+      await Promise.all(authTasks);
+      await this.refreshSignContext(true);
       // 检查个人globalAuthState
       personFlag = that.checkGlobalAuthState(that && that.authObj, 'person');
       if (!personFlag) {
         return;
       }
       // 检查公司globalAuthState
-      companyFlag = that.checkGlobalAuthState(that && that.authCompanyObj, 'company');
-      if (!companyFlag) {
-        return;
+      if (this.userInfo && this.userInfo.companyId) {
+        companyFlag = that.checkGlobalAuthState(that && that.authCompanyObj, 'company');
+        if (!companyFlag) {
+          return;
+        }
       }
 
       if (!that.fastClick) return;
@@ -838,14 +826,22 @@ export default {
       return names.join(',');
     },
     getCurrentState() {
-      userInfoApi.getAuthState({ type: 7 }).then(res => {
-        this.authObj = res;
-      });
+      return userInfoApi.getAuthState({ type: 7 }, { silent: true })
+        .then(res => {
+          this.authObj = res || {};
+        })
+        .catch(() => {
+          this.authObj = { __loadFailed: true };
+        });
     },
     getCurrentCompanyState() {
-      getCompanyState({ type: 7 }).then(res => {
-        this.authCompanyObj = res;
-      });
+      return getCompanyState({ type: 7 }, { silent: true })
+        .then(res => {
+          this.authCompanyObj = res || {};
+        })
+        .catch(() => {
+          this.authCompanyObj = { __loadFailed: true };
+        });
     },
     setTemplateSignerRequireVideo(itemIndex, signerIndex, value) {
       this.$set(this.tempItems[itemIndex].signers[signerIndex], 'requireVideo', value);
@@ -915,7 +911,7 @@ export default {
     },
     userInfo(value) {
       this.getCurrentState();
-      if (value.authentication && value.companyAccountId) {
+      if (value.companyId) {
         that.getCurrentCompanyState();
       }
     },

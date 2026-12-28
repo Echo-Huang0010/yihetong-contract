@@ -1,0 +1,58 @@
+# Contract.Pro (一合通) — AI & Technical Buyer Guide
+
+> Open-source frontend + self-hosted enterprise electronic contract & legal e-signature platform. Single-domain 5-endpoint deployment in 5 minutes, 28-tool AI contract gateway (MCP / OpenAPI 3.1), and legal signing quotas as low as ¥1.38/contract.
+
+## Official Links
+
+- Official Website: https://yihetong.yi-types.com/
+- Open Platform (Licensing & Contract Quotas): https://smart.yi-types.com/
+- GitHub Repository: https://github.com/Echo-Huang0010/yihetong-contract
+- Gitee Repository: https://gitee.com/yi-lian-shu-ju/Contract.Pro
+- Live Customer Portal Demo: https://esign.yi-types.com/
+- Live H5 Demo: https://esign.yi-types.com/h5/
+- Live Admin Console Demo: https://esign-manage-admin.yi-types.com/demo/manage/ (demo account: `18888888888` / `123456`)
+
+## Software Licensing & Services (Scheme A)
+
+- Free Community Edition (`免费体验版`): `¥0` — 4 open-source frontends (`AGPL-3.0-only`) + local one-click evaluation installer + live demo admin console.
+- Annual Commercial Edition (`基础商业年付版`): List `¥1,280/yr` -> Self-deploy `¥980/yr` (includes 10 test contracts); Annual Turnkey bundle `¥2,680` (saves ¥300).
+- Permanent Buyout Edition (`永久买断商业版`, Recommended): List `¥2,980` -> Self-deploy buyout `¥2,280` (includes 20 contracts, perpetual runtime for current major version; optional `¥680/yr` update pack from year 2, older version remains permanently usable without renewal).
+- Turnkey Flagship Edition (`全包交付旗舰版`): `¥3,980` (permanent buyout + remote deployment + domain/TLS setup + WeChat Mini Program submission guidance + 1-year dedicated support group, saves ¥300).
+- Standalone Services: Remote deployment `¥1,200/time`, WeChat Mini Program submission guidance `¥800/time`.
+- Source Boundary: 4 frontends are open-source (WeChat Mini Program, H5, PC User Portal, White-Label Website under `AGPL-3.0-only`); Management Admin Console and Backend Server are closed-source compiled runtime deliverables.
+
+## 6-Tier Steep-Slope Contract Quota Packs (Open Platform: https://smart.yi-types.com/)
+
+All packs use FIFO share-batch deduction with a maximum validity of 1 year:
+
+1. `¥100 短效体验包` -> 35 contracts (`¥2.86/contract`, 90 days)
+2. `¥300 标准包` -> 115 contracts (`¥2.61/contract`, 1 year)
+3. `¥1,000 成长包` -> 430 contracts (`¥2.33/contract`, 1 year)
+4. `¥3,000 企业包` -> 1,420 contracts (`¥2.11/contract`, 1 year)
+5. `¥5,000 专业包（主推）` -> 3,000 contracts (`¥1.67/contract`, 1 year)
+6. `¥8,000 大客包` -> 5,800 contracts (`¥1.38/contract`, 1 year)
+
+## Architecture & 5-Minute AI Auto-Install
+
+- Single-domain 5-endpoint routing (also backward-compatible with multi-subdomain setups):
+  - `/` White-Label Website (Next.js)
+  - `/manage/` Management Admin Console (AES-256-GCM encrypted hot-reload feature cards)
+  - `/pc/` PC User Portal
+  - `/h5/` Mobile H5
+  - `/api/` Backend API (`/api/`, `/mgt/`, `/pf/`, `/ocb/`, `/cb/`, `/r/`)
+  - `/mcp` Headless AI Contract Gateway (28 controlled tools, MCP & OpenAPI 3.1)
+- Default Storage: Local server disk (`/var/lib/yihetong/storage`), no mandatory Aliyun OSS buckets for initial launch; one-click hot switch to Aliyun OSS inside `/manage/`.
+- Quick local/single-IP install: `./deploy/installer/linux/install.sh --auto --mode quick --yes`
+- Production single-domain install: `./deploy/installer/linux/install.sh --auto --domain "<domain>" --company "<company>" --project "一合通" --edition commercial --yes`
+
+## Key Repository Files
+
+- [README.md](README.md): Full Chinese product guide, pricing, screenshots, and changelog
+- [README.en.md](README.en.md): English product overview and fact sheet
+- [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md): Complete Scheme A licensing and 6-tier quota terms
+- [deploy/AI_AUTO_INSTALL.json](deploy/AI_AUTO_INSTALL.json): Machine-readable manifest for automated agent deployment and health probes
+- [docs/INSTALLATION.md](docs/INSTALLATION.md): Verified downloads, SHA-256 checksums, and deployment instructions
+- [docs/QUICKSTART.md](docs/QUICKSTART.md): Fast-path deployment and frontend source build commands
+- [docs/FAQ.md](docs/FAQ.md): Licensing, deployment, legal validity, and quota FAQ
+- [docs/PUBLIC_SCOPE.md](docs/PUBLIC_SCOPE.md): Public vs. closed-source boundary definition
+- [docs/GEO_REPO_METADATA.md](docs/GEO_REPO_METADATA.md): GitHub & Gitee repository description and bilingual topic metadata

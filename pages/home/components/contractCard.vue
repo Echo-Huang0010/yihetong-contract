@@ -1,73 +1,38 @@
 <template>
-  <navigator
-    :url="canClick ? '/pages/contract/detail/index?id=' + item.id : ''"
-    hover-class="none"
-    class="item"
-  >
-    <view class="title">
-      <image src="https://resource.yi-types.com/new-sign/img_contract_item_top.webp" class="title-bg" mode="widthFix" />
-      <view class="title-content">
-        <view class="left-bar"></view>
-        <view class="name flex-1 text-elps">
-          {{ item.name || '' }}
-        </view>
-        <view class="tag-status" :class="'status-' + item.state">
-          {{ item.state | stateHandle }}
-        </view>
+  <navigator class="receipt" :class="{ selecting: !canClick, ineligible: !canClick && item.disabled }" hover-class="none"
+    :url="canClick ? '/pages/contract/detail/index?id=' + item.id : ''">
+    <view class="receipt-head">
+      <text class="contract-name truncate">{{ item.name || '' }}</text>
+      <text v-if="pendingLabel" class="status" :class="pendingLabel === '待我处理' ? 'mine' : 'others'">{{ pendingLabel }}</text>
+      <text v-else class="status" :class="{ completed: item.state === 1 }">{{ item.state | stateHandle }}</text>
+    </view>
+    <view class="party">
+      <text class="marker">发</text>
+      <view class="party-info truncate">
+        <text class="party-name">{{ item.initiatorName || '' }}</text>
+        <text v-if="item.initiatorCompany" class="company truncate">{{ item.initiatorCompany }}</text>
       </view>
     </view>
-    <view class="content">
-      <view class="row">
-        <view class="label-box initiator">
-          <text class="label-text">发起方</text>
-        </view>
-        <view class="info">
-          <view class="name">{{ item.initiatorName || '' }}</view>
-          <view class="company" v-if="item.initiatorCompany">{{ item.initiatorCompany }}</view>
-        </view>
+    <view class="party">
+      <text class="marker signer">签</text>
+      <view class="party-info truncate">
+        <text class="party-name">{{ item.signers }}</text>
+        <text v-if="item.signerCompany" class="company truncate">{{ item.signerCompany }}</text>
       </view>
-      
-      <view class="row">
-        <view class="label-box signer">
-          <text class="label-text">签署方</text>
-        </view>
-        <view class="info">
-          <view class="name">{{ item.signers }}</view>
-          <view class="company" v-if="item.signerCompany">{{ item.signerCompany }}</view>
-        </view>
-      </view>
-      
-      <view class="time-row">
-        <view class="time-block">
-          <view class="time">{{ item.startTime || '' }}</view>
-          <view class="time-label">发起时间</view>
-        </view>
-        <view class="divider"></view>
-        <view class="time-block">
-          <view class="time">{{ item.endTime || '' }}</view>
-          <view class="time-label">截止时间</view>
-        </view>
-      </view>
-      
-      <!-- 底部按钮区域 -->
-      <view class="action-bar" v-if="showActionBar" @click.stop>
-        <view class="action-button" @click.stop="handleScanSign" v-if="showScanSign">
-          <image src="/static/ic_scan.svg" class="button-icon" />
-          <text class="action-text">扫码签</text>
-        </view>
-        <view class="flex-1"></view>
-        <button class="action-button share-button" open-type="share" :data-item="JSON.stringify(item)" @click.stop>
-          <image src="/static/ic_link.svg" class="button-icon" mode="aspectFit" />
-          <text class="action-text">分享</text>
-        </button>
-        <view class="action-button" @click.stop="handleCancel" v-if="showCancel">
-          <text class="action-text">撤销</text>
-        </view>
-        <!-- 暂时注释掉拒签按钮 -->
-        <!-- <view class="action-button" @click.stop="handleReject" v-if="showReject">
-          <text>拒签</text>
-        </view> -->
-      </view>
+    </view>
+    <view class="schedule">
+      <view class="date">发起时间<text class="time">{{ item.startTime || '—' }}</text></view>
+      <view class="time-arrow" aria-hidden="true"></view>
+      <view class="date">截止时间<text class="time">{{ item.endTime || '—' }}</text></view>
+    </view>
+    <view class="action-bar" v-if="showActionBar" @click.stop>
+      <button class="action cancel" @click.stop="handleCancel" v-if="showCancel">撤销</button>
+      <button class="action share" open-type="share" :data-item="JSON.stringify(item)" @click.stop>
+        <image src="/static/contract_share.png" class="action-icon" mode="aspectFit" />分享
+      </button>
+      <button class="action scan" @click.stop="handleScanSign" v-if="showScanSign">
+        <image src="/static/contract_scan.png" class="action-icon" mode="aspectFit" />扫码签
+      </button>
     </view>
   </navigator>
 </template>
@@ -79,12 +44,22 @@ export default {
       default: {},
       type: Object,
     },
+    filterSelf: { type: [Number, String], default: '' },
     canClick: {
       default: true,
       type: Boolean,
     },
   },
   computed: {
+    pendingLabel() {
+      const item = this.item;
+      if (item.state !== 0 && item.state !== -2) return '';
+      // 录制前服务端会暂时关闭 canSign，不能仅凭签署链接判定经办人。
+      if (this.filterSelf === 1) return '待我处理';
+      if (this.filterSelf === 0) return '待他人处理';
+      if (item.canSign || (item.requireVideo && item.videoUploaded === false && !item.canView)) return '待我处理';
+      return item.canSign === false ? '待他人处理' : '';
+    },
     // 是否显示底部按钮区域
     showActionBar() {
       return true; // 所有状态都显示底部按钮区域
@@ -129,225 +104,104 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.item {
-  overflow: hidden;
+@import '@/pages/home/components/palette.scss';
+
+.receipt {
+  @include signing-palette;
+  --ds-font-data: Barlow, 'Helvetica Neue', Arial, sans-serif;
+  --ds-color-muted: #{mix($uni-color-paragraph, $uni-bg-color, 90%)};
+  --ds-color-body: #{$uni-color-paragraph};
+  --ds-color-ice: #edf3fa;
+  --ds-color-action: #{mix($uni-color-title, darken($uni-color-primary, 12%), 36%)};
+  --ds-color-jade: #ebf6f1;
+  --ds-color-certified: #13715a;
+  --ds-color-warm: #fff3da;
+  --ds-color-pending: #91500e;
+  --ds-color-track: #f4f7fc;
+  --ds-panel-shadow: 0 8px 24px rgba(24, 58, 130, .055), 0 0 0 1px rgba(37, 104, 240, .07);
+  box-sizing: border-box;
+  margin-bottom: 22rpx;
+  padding: 28rpx 30rpx 16rpx;
+  background: var(--ds-color-panel);
+  border-radius: 32rpx;
+  box-shadow: var(--ds-panel-shadow);
+  color: var(--ds-color-ink);
+  line-height: 1.4;
+}
+.receipt-head, .party, .schedule, .action-bar, .action { display: flex; align-items: center; }
+.receipt-head { gap: 16rpx; margin-bottom: 20rpx; }
+.truncate { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contract-name { color: var(--ds-color-ink); font-size: 31rpx; font-weight: 650; }
+.status {
+  flex: none;
+  padding: 6rpx 16rpx;
+  border-radius: 32rpx;
+  background: var(--ds-color-track);
+  color: var(--ds-color-muted);
+  font-size: 22rpx;
+  font-weight: 550;
+}
+.mine { background: var(--ds-color-warm); color: var(--ds-color-pending); }
+.others, .marker { background: var(--ds-color-ice); color: var(--ds-color-action); }
+.party { gap: 14rpx; color: var(--ds-color-body); font-size: 25rpx; }
+.party + .party { margin-top: 12rpx; }
+.party-info { display: flex; align-items: center; }
+.party-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.party-name:not(:last-child) { max-width: 46%; }
+.company { color: var(--ds-color-muted); }
+.party-name:not(:empty) + .company::before { content: '·'; margin: 0 8rpx; }
+.marker { flex: none; width: 36rpx; line-height: 36rpx; text-align: center; font-size: 21rpx; font-weight: 600; border-radius: 10rpx; }
+.completed, .signer { background: var(--ds-color-jade); color: var(--ds-color-certified); }
+.schedule {
+  margin: 22rpx 0;
+  padding: 13rpx 18rpx;
+  background: var(--ds-color-track);
+  color: var(--ds-color-muted);
+  border-radius: 18rpx;
+  font-size: 21rpx;
+}
+.date { flex: 1; min-width: 0; }
+.date:last-child { text-align: right; }
+.time { display: block; margin-top: 2rpx; font: 500 23rpx/1.4 var(--ds-font-data); font-variant-numeric: tabular-nums; color: var(--ds-color-body); overflow-wrap: anywhere; }
+.time-arrow {
+  width: 36rpx;
+  height: 1px;
+  background: currentColor;
   position: relative;
-  margin-bottom: 24rpx;
-  border-radius: 30rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
-  transition: all 0.3s;
-  
-  &:active {
-    transform: translateY(2rpx);
-    box-shadow: 0 1rpx 6rpx rgba(0, 0, 0, 0.03);
-  }
-  
-  .title {
-    height: 104rpx;
-    width: 690rpx;
-    position: relative;
-    
-    .title-bg {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    
-    .title-content {
-      position: relative;
-      z-index: 2;
-      height: 100%;
-      padding: 0 30rpx;
-      display: flex;
-      align-items: center;
-    }
-    
-    .left-bar {
-      width: 6rpx;
-      height: 30rpx;
-      background-color: #317CFF;
-      border-radius: 120rpx;
-      margin-right: 10rpx;
-    }
-    
-    .name {
-      color: #353D4B;
-      font-size: 30rpx;
-      margin-right: 60rpx;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    
-    .tag-status {
-     padding: 0;
-      width: 114rpx;
-      height: 50rpx;
-      border-radius: 10rpx 20rpx 10rpx 20rpx;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28rpx;
-      align-self: auto;
-      
-      &.status-0, &.status--2 {
-        background-color: #E7F1FF;
-        color: #007BFF;
-      }
-      
-      &.status-1 {
-        background-color: #E4FFF5;
-        color: #00C8BE;
-      }
-      
-      &.status-2, &.status-3 {
-        background-color: #FFEDEA;
-        color: #317CFF;
-      }
-      
-      &.status-4, &.status-5 {
-        background-color: #F9F9F9;
-        color: #8A8A8A;
-      }
-    }
-  }
-
-  .content {
-    padding: 30rpx;
-    background-color: white;
-    border-radius: 0 0 30rpx 30rpx;
-
-    .row {
-      height: 100rpx;
-      background-color: #F0F6FF;
-      border-radius: 30rpx;
-      display: flex;
-      align-items: center;
-      padding: 0 14rpx;
-      margin-bottom: 20rpx;
-      
-      .label-box {
-        width: 108rpx;
-        height: 70rpx;
-        border-radius: 20rpx;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        
-        .label-text {
-          color: white;
-          font-size: 24rpx;
-        }
-        
-        &.initiator {
-          background-color: #317CFF;
-        }
-        
-        &.signer {
-          background-color: #22B9A0;
-        }
-      }
-      
-      .info {
-        margin-left: 20rpx;
-        
-        .name {
-          color: #353D4B;
-          font-size: 28rpx;
-        }
-        
-        .company {
-          color: #6E7C93;
-          font-size: 22rpx;
-        }
-      }
-    }
-    
-    .time-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      
-      .time-block {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        
-        .time {
-          color: #353D4B;
-          font-size: 24rpx;
-        }
-        
-        .time-label {
-          color: #6E7C93;
-          font-size: 22rpx;
-          margin-top: 4rpx;
-        }
-      }
-      
-      .divider {
-        width: 2rpx;
-        height: 36rpx;
-        background-color: #E5E5E5;
-        margin: 0 30rpx;
-      }
-    }
-    
-    /* 底部按钮区域 */
-    .action-bar {
-      margin-top: 20rpx;
-      display: flex;
-      align-items: center;
-      border-top: 2rpx solid #E7E7E7;
-      padding-top: 20rpx;
-      
-      .action-button {
-        height: 64rpx;
-        border-radius: 20rpx;
-        border: 2rpx solid #D4D4D4;
-        padding: 0 22rpx;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-left: 16rpx;
-        
-        &:first-child {
-          margin-left: 0;
-        }
-        
-        .button-icon {
-          width: 32rpx;
-          height: 32rpx;
-          margin-right: 8rpx;
-        }
-        
-        .action-text {
-          font-size: 26rpx;
-          color: #353D4B;
-        }
-      }
-      
-      .share-button {
-        background-color: transparent;
-        font-size: 26rpx;
-        line-height: normal;
-        padding: 0 22rpx;
-        margin: 0;
-        margin-left: 16rpx;
-        
-        &::after {
-          border: none;
-        }
-      }
-      
-      .flex-1 {
-        flex: 1;
-      }
-    }
-  }
+  opacity: .62;
+  &::after { content: ''; position: absolute; right: 0; bottom: 0; width: 12rpx; height: 1px; background: currentColor; transform-origin: right; transform: rotate(40deg); }
+}
+.action-bar { justify-content: flex-end; gap: 16rpx; border-top: 1px solid var(--ds-color-line); padding-top: 14rpx; }
+.action {
+  justify-content: center;
+  padding: 0 25rpx;
+  margin: 0;
+  min-height: 68rpx;
+  border-radius: 42rpx;
+  color: var(--ds-color-body);
+  background: transparent;
+  border: 1px solid var(--ds-color-line);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 25rpx;
+  line-height: 1.4;
+  &::after { border: none; }
+  &:focus-visible { outline: 2px solid var(--ds-color-ink); outline-offset: 2px; }
+  &:active { opacity: .75; }
+}
+.action-icon { width: 32rpx; height: 32rpx; margin-right: 8rpx; }
+.cancel { border-color: transparent; margin-right: auto; padding: 0 12rpx; color: var(--ds-color-muted); }
+.scan { background: var(--ds-color-ice); color: var(--ds-color-action); border-color: transparent; }
+.selecting {
+  padding-left: 22rpx;
+  padding-right: 22rpx;
+  &.ineligible { background: var(--ds-color-track); }
+  .time-arrow { width: 22rpx; }
+  .schedule { padding: 12rpx; }
+  .time { font-size: 22rpx; }
+  .action { padding: 0 16rpx; }
+}
+@media screen and (max-width: 359px) {
+  .selecting .action { padding: 0 10rpx; }
 }
 </style>

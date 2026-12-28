@@ -81,6 +81,14 @@
       <BaseEmpty massage="暂无数据~"></BaseEmpty>
     </view>
 
+    <view v-if="commercialPortalEnabled" class="commercial-portal-entry">
+      <view>
+        <view class="entry-title">已有商业平台兑换码？</view>
+        <view class="entry-copy">前往独立商业平台选择个人或已认证企业并兑换合同份额。</view>
+      </view>
+      <view class="entry-action" @click="openCommercialPortal">去兑换</view>
+    </view>
+
     <!-- <view class="list">
       <view class="item" v-for="(item, i) in list" :key="i">
         <view class="flex-sb title-box">
@@ -154,6 +162,10 @@ export default {
     buyType() {
       return this.current == 0 ? '个人购买' : '企业购买';
     },
+    commercialPortalEnabled() {
+      return Boolean(this.$store.state.clientConfig && this.$store.state.clientConfig.officialCommercialPortal
+        && this.$store.state.clientConfig.officialCommercialPortal.enabled);
+    },
   },
   methods: {
     getUinfo() {
@@ -204,6 +216,9 @@ export default {
       } else {
         that.common.navigateTo('/pages/user/package/buy?type=' + that.current);
       }
+    },
+    openCommercialPortal() {
+      that.common.navigateTo('/pages/user/package/commercialPortal');
     },
     change(e) {
       this.current = e;
@@ -347,4 +362,20 @@ export default {
   margin: 0 auto;
 }
 
+.commercial-portal-entry {
+  width: 686rpx;
+  box-sizing: border-box;
+  margin: 20rpx 0 150rpx;
+  padding: 28rpx;
+  border: 1px solid #d8e4ff;
+  border-radius: 12rpx;
+  background: #f7f9ff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  .entry-title { color: #333; font-size: 30rpx; font-weight: 600; }
+  .entry-copy { color: #777; font-size: 24rpx; line-height: 1.6; margin-top: 8rpx; }
+  .entry-action { flex-shrink: 0; color: #165dff; font-size: 28rpx; font-weight: 600; padding: 16rpx 0 16rpx 20rpx; }
+}
 </style>

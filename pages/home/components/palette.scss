@@ -1,0 +1,14 @@
+// 首页和所有 Tab 共用的白标商务蓝白体系，与全端 #317CFF 主色柔和统一。
+@mixin signing-palette {
+  --ds-color-panel: #fff;
+  --ds-color-ink: #142136;
+  --ds-color-primary: #2568f0;
+  --ds-color-subtle: #64748b;
+  --ds-color-line: rgba(20, 42, 82, .075);
+  --ds-color-gold: #ffe299;
+  --ds-color-frost: rgba(255, 255, 255, .24);
+  --ds-color-glass: rgba(255, 255, 255, .16);
+  --ds-metal: linear-gradient(135deg, #357fff 0%, #1d5be0 100%);
+  --ds-shadow-nav: 0 -4px 20px rgba(24, 58, 130, .06);
+  --ds-shadow-edge: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(255, 255, 255, .18);
+}

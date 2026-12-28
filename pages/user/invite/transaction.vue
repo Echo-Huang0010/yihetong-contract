@@ -156,35 +156,35 @@ export default {
           amount: 20000, // 200元
           status: 0, // 审核中
           createTime: new Date(2023, 9, 15, 14, 30).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         },
         {
           id: '1002',
           amount: 50000, // 500元
           status: 1, // 已提现
           createTime: new Date(2023, 9, 10, 9, 15).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         },
         {
           id: '1003',
           amount: 10000, // 100元
           status: 2, // 已驳回
           createTime: new Date(2023, 9, 5, 16, 45).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         },
         {
           id: '1004',
           amount: 30000, // 300元
           status: 3, // 已逾期
           createTime: new Date(2023, 8, 28, 11, 20).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         },
         {
           id: '1005',
           amount: 15000, // 150元
           status: 1, // 已提现
           createTime: new Date(2023, 8, 20, 10, 10).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         }
       ]
       
@@ -194,21 +194,21 @@ export default {
           amount: 8000, // 80元
           status: 1, // 已提现
           createTime: new Date(2023, 8, 15, 9, 30).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         },
         {
           id: '1007',
           amount: 12000, // 120元
           status: 0, // 审核中
           createTime: new Date(2023, 8, 10, 14, 20).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         },
         {
           id: '1008',
           amount: 25000, // 250元
           status: 1, // 已提现
           createTime: new Date(2023, 7, 28, 16, 40).getTime(),
-          url: '/static/legacy/asset-origin-a/images/img_poster.jpg'
+          url: '/static/legacy/yiqiqian.oss-cn-shanghai.aliyuncs.com/images/img_poster.jpg'
         }
       ]
       

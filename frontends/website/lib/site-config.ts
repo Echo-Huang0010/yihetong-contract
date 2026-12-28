@@ -8,17 +8,32 @@ export interface BrandConfig {
   logoWhite?: string
   logoIcon?: string
   squareLogo?: string
+  logoSquare?: string
   loginLogo?: string
   subtitle?: string
   shareImage?: string
   shareTitle?: string
   shareDesc?: string
   telphone?: string
+  qq?: string
   weixin?: string
+  customerServiceQrCode?: string
   address?: string
   icpNo?: string
   copyrightText?: string
-  websiteEnabled?: boolean
+  privacySubject?: string
+  serviceAgreementSubject?: string
+  inviteEnabled?: boolean | number
+  serviceAssistantEnabled?: boolean | number
+  startContractEnabled?: boolean | number
+  aiContractEnabled?: boolean | number
+  contractAuditEnabled?: boolean | number
+  contractCompareEnabled?: boolean | number
+  rechargeEnabled?: boolean | number
+  videoRecordingEnabled?: boolean | number
+  personalRegisterGiftContractCount?: number | null
+  enterpriseRegisterGiftContractCount?: number | null
+  websiteEnabled?: boolean | number
   websiteDomain?: string
   websiteSeoTitle?: string
   websiteSeoDescription?: string
@@ -51,14 +66,6 @@ export interface WebsiteFeature {
   variant?: 'default' | 'emphasized'
 }
 
-export interface WebsiteDataPoint {
-  value: number
-  suffix?: string
-  prefix?: string
-  label: string
-  description: string
-}
-
 export interface WebsiteTextCard {
   icon?: string
   title: string
@@ -82,86 +89,30 @@ export interface WebsiteBrandVisual {
   caption?: string
 }
 
-export interface WebsiteCompareRow {
-  feature: string
-  standard: string | boolean
-  flagship: string | boolean
-  highlight?: boolean
-}
-
-export interface WebsiteVersionHighlight {
-  title: string
-  desc: string
-  icon?: string
-}
-
 export interface WebsitePublicLinks {
-  gitEnabled?: boolean
-  giteeEnabled?: boolean
   openPlatformEnabled?: boolean
-  giteeUrl?: string
-}
-
-export interface WebsiteHeroPillar {
-  title: string
-  description: string
-}
-
-export interface WebsitePlatformCapability {
-  title: string
-  owner: string
-  description: string
-  proof?: string
-  tags?: string[]
-}
-
-export interface WebsiteWorkflowStep {
-  title: string
-  description: string
-  status?: 'pass' | 'partial' | 'blocked' | 'user_final_required'
-}
-
-export interface WebsiteCapabilityMatrixItem {
-  group: string
-  title: string
-  description: string
-  status?: string
-  evidence?: string
-}
-
-export interface WebsiteRoleScenario {
-  role: string
-  title: string
-  description: string
-  actions?: string[]
-  path?: string
-}
-
-export interface WebsiteDeliveryTrustItem {
-  title: string
-  description: string
-  status: 'pass' | 'partial' | 'blocked' | 'user_final_required'
-  evidence?: string
 }
 
 export interface WebsiteContentConfig {
   features?: WebsiteFeature[]
-  dataPoints?: WebsiteDataPoint[]
   advantages?: WebsiteTextCard[]
   industries?: WebsiteTextCard[]
   productImages?: WebsiteShowcaseImage[]
   brandVisuals?: WebsiteBrandVisual[]
-  techFeatures?: WebsiteTextCard[]
-  versionCompare?: WebsiteCompareRow[]
-  versionHighlights?: WebsiteVersionHighlight[]
-  heroPillars?: WebsiteHeroPillar[]
-  platformCapabilities?: WebsitePlatformCapability[]
-  approvalWorkflow?: WebsiteWorkflowStep[]
-  capabilityMatrix?: WebsiteCapabilityMatrixItem[]
-  roleScenarios?: WebsiteRoleScenario[]
-  deliveryTrust?: WebsiteDeliveryTrustItem[]
-  ctaBullets?: string[]
   publicLinks?: WebsitePublicLinks
+}
+
+export interface CustomerModuleSwitches {
+  startContractEnabled: boolean
+  aiContractEnabled: boolean
+  contractAuditEnabled: boolean
+  contractCompareEnabled: boolean
+  videoRecordingEnabled: boolean
+  serviceAssistantEnabled: boolean
+  rechargeEnabled: boolean
+  inviteEnabled: boolean
+  personalRegisterGiftContractCount: number | null
+  enterpriseRegisterGiftContractCount: number | null
 }
 
 export const WEBSITE_PUBLIC_CONTENT_FIELDS = [
@@ -170,9 +121,6 @@ export const WEBSITE_PUBLIC_CONTENT_FIELDS = [
   'industries',
   'productImages',
   'brandVisuals',
-  'techFeatures',
-  'versionCompare',
-  'versionHighlights',
   'publicLinks',
 ] as const
 
@@ -187,10 +135,14 @@ export interface SiteConfig {
   shareTitle: string
   shareDesc: string
   telphone: string
+  qq: string
   weixin: string
+  customerServiceQrCode: string
   address: string
   icpNo: string
   copyrightText: string
+  privacySubject: string
+  serviceAgreementSubject: string
   websiteEnabled: boolean
   websiteDomain: string
   websiteSeoTitle: string
@@ -198,57 +150,66 @@ export interface SiteConfig {
   websiteSeoKeywords: string
   websiteCtaText: string
   websiteCtaLink: string
-  /** Legacy inactive themes may still type-check against this field; the active site config omits it. */
-  websiteSourceUrl?: string
   websiteDemoUrl: string
   websiteUserUrl: string
   websiteManageUrl: string
   websiteH5Url: string
   websiteMiniProgramQrCode: string
-  websiteGitEnabled: boolean
-  websiteGitUrl: string
-  websiteGiteeEnabled: boolean
-  websiteGiteeUrl: string
   websiteOpenPlatformEnabled: boolean
   websiteOpenPlatformUrl: string
   websiteContactEmail: string
+  modules: CustomerModuleSwitches
   websiteContent: WebsiteContentConfig
 }
 
+const defaultModules: CustomerModuleSwitches = {
+  startContractEnabled: true,
+  aiContractEnabled: true,
+  contractAuditEnabled: true,
+  contractCompareEnabled: true,
+  videoRecordingEnabled: true,
+  serviceAssistantEnabled: true,
+  rechargeEnabled: true,
+  inviteEnabled: true,
+  personalRegisterGiftContractCount: null,
+  enterpriseRegisterGiftContractCount: null,
+}
+
 export const fallbackSiteConfig: SiteConfig = {
-  projectName: '一合通',
+  projectName: '企业电子签约平台',
   companyName: '',
   logo: '',
   logoWhite: '',
   logoIcon: '',
-  subtitle: '企业电子合同全流程服务平台',
+  subtitle: '在线电子合同签署与归档工作台',
   shareImage: '',
-  shareTitle: '一合通 - 企业电子合同全流程服务平台',
-  shareDesc: '覆盖合同模板、审批、电子签署、合同智能处理、多端协同和私有化部署。',
+  shareTitle: '企业电子合同在线签约平台',
+  shareDesc: '提供合同模板、内部审批、实名核验、电子签章与归档下载服务。',
   telphone: '',
+  qq: '',
   weixin: '',
+  customerServiceQrCode: '',
   address: '',
   icpNo: '',
   copyrightText: '',
+  privacySubject: '',
+  serviceAgreementSubject: '',
   websiteEnabled: true,
   websiteDomain: '',
-  websiteSeoTitle: '一合通 - 企业电子合同全流程服务平台',
-  websiteSeoDescription: '面向企业提供合同模板、签署前审批、电子签署、合同生成审查与比对、H5/小程序协同以及私有化部署服务。',
-  websiteSeoKeywords: '电子合同,合同审批,合同模板,合同比对,合同审查,电子签名,电子签章,私有化部署,H5,小程序,一合通',
-  websiteCtaText: '预约演示',
-  websiteCtaLink: '#cta',
+  websiteSeoTitle: '企业电子合同在线签约平台',
+  websiteSeoDescription: '支持模板起草、身份核验、电子签章与合同归档，电脑和手机都能随时处理。',
+  websiteSeoKeywords: '电子合同,在线签约,合同审批,合同模板,电子签名,电子签章,合同归档',
+  websiteCtaText: '进入签约台',
+  websiteCtaLink: '/pc/',
   websiteDemoUrl: '',
-  websiteUserUrl: '',
+  websiteUserUrl: '/pc/',
   websiteManageUrl: '',
-  websiteH5Url: '',
+  websiteH5Url: '/h5/',
   websiteMiniProgramQrCode: '',
-  websiteGitEnabled: false,
-  websiteGitUrl: '',
-  websiteGiteeEnabled: false,
-  websiteGiteeUrl: '',
   websiteOpenPlatformEnabled: false,
   websiteOpenPlatformUrl: '',
   websiteContactEmail: '',
+  modules: defaultModules,
   websiteContent: {},
 }
 
@@ -256,31 +217,44 @@ function clean(value: unknown, fallback: string) {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback
 }
 
-const legacyPublicCompanyNames = new Set([
+function cleanFlag(value: unknown, fallback = true) {
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value !== 0
+  return fallback
+}
+
+function cleanOptionalCount(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null
+  return Math.trunc(value)
+}
+
+const placeholderCompanyNames = new Set([
   '请配置运营主体',
   '一合通',
   '一合通服务',
   '一合通云签',
+  '历史品牌',
+  '历史品牌服务',
 ])
 
-const legacyPublicEmailDomains = new Set([
+const placeholderEmailDomains = new Set([
   'example.com',
   'localhost',
   'yeeco.cn',
 ])
 
-function normalizePublicIdentity(value: string) {
+function normalizeIdentity(value: string) {
   return value.replace(/[\s\u3000]+/g, '').toLowerCase()
 }
 
 function cleanPublicCompanyName(value: unknown, projectName: string) {
   const candidate = clean(value, '')
   if (!candidate) return ''
-  const normalized = normalizePublicIdentity(candidate)
+  const normalized = normalizeIdentity(candidate)
   if (
-    legacyPublicCompanyNames.has(normalized) ||
-    normalized === normalizePublicIdentity(projectName) ||
-    normalized === `${normalizePublicIdentity(projectName)}服务`
+    placeholderCompanyNames.has(normalized) ||
+    normalized === normalizeIdentity(projectName) ||
+    normalized === `${normalizeIdentity(projectName)}服务`
   ) {
     return ''
   }
@@ -291,7 +265,7 @@ function cleanPublicContactEmail(value: unknown) {
   const candidate = clean(value, '')
   if (!candidate) return ''
   const match = candidate.match(/^[^\s@]+@([^\s@]+)$/)
-  if (!match || legacyPublicEmailDomains.has(match[1].toLowerCase())) {
+  if (!match || placeholderEmailDomains.has(match[1].toLowerCase())) {
     return ''
   }
   return candidate
@@ -299,12 +273,47 @@ function cleanPublicContactEmail(value: unknown) {
 
 function normalizeCtaLink(value: unknown, fallback: string) {
   const href = clean(value, fallback)
-  return href === '#contact' ? '#cta' : href
+  if (href === '#contact') return '#cta'
+  if (href === '#version-compare' || href === '/admin/') return '/pc/'
+  return href
+}
+
+function normalizeUserPortalPath(value: unknown) {
+  if (typeof value !== 'string') return fallbackSiteConfig.websiteUserUrl
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  if (trimmed === '/admin' || trimmed === '/admin/') return '/pc/'
+  return resolvePublicHref(trimmed, '')
+}
+
+function normalizeOptionalEndpoint(value: unknown, defaultVal = '') {
+  if (value === undefined) return defaultVal
+  if (typeof value !== 'string' || !value.trim()) return ''
+  return resolvePublicHref(value.trim(), '')
 }
 
 function resolveExternalHttpHref(value: unknown) {
   const href = resolvePublicHref(typeof value === 'string' ? value : '', '')
   return /^https?:\/\//i.test(href) ? href : ''
+}
+
+function sanitizeShowcaseImages(items: WebsiteShowcaseImage[] | undefined): WebsiteShowcaseImage[] | undefined {
+  if (!Array.isArray(items)) return undefined
+  return items
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null
+      const src = resolvePublicHref(item.src, '')
+      if (!src || src.startsWith('#') || /^(mailto:|tel:)/i.test(src)) return null
+      const category = item.category === 'mobile' || item.category === 'web' || item.category === 'admin'
+        ? item.category
+        : 'web'
+      return {
+        src,
+        alt: sanitizeCustomerDescription(item.alt, '系统界面预览'),
+        category,
+      }
+    })
+    .filter((item): item is WebsiteShowcaseImage => Boolean(item))
 }
 
 export function applyFallbackRuntimeDefaults(
@@ -313,8 +322,9 @@ export function applyFallbackRuntimeDefaults(
 ): SiteConfig {
   const resolveEndpoint = (configured: string, ...fallbacks: Array<string | undefined>) => {
     if (/^https?:\/\//i.test(configured)) return configured
-    const fallback = fallbacks.find((value) => typeof value === 'string' && value.trim())
-    return resolvePublicHref(fallback, '')
+    const envFallback = fallbacks.find((value) => typeof value === 'string' && value.trim())
+    if (envFallback) return resolvePublicHref(envFallback, configured)
+    return configured
   }
 
   return {
@@ -354,7 +364,7 @@ function parseWebsiteContent(value: unknown): WebsiteContentConfig {
   }
   try {
     const parsed = JSON.parse(value)
-    if (!parsed || typeof parsed !== 'object') {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return {}
     }
     return sanitizeWebsiteContent(parsed as Record<string, unknown>)
@@ -363,24 +373,37 @@ function parseWebsiteContent(value: unknown): WebsiteContentConfig {
   }
 }
 
+function sanitizeCards(items: (WebsiteTextCard & WebsiteFeature)[] | undefined) {
+  return items?.flatMap((item) => {
+    const title = sanitizeCustomerDescription(item?.title, '')
+    const description = sanitizeCustomerDescription(item?.description, '')
+    if (!title || !description) return []
+    const card: WebsiteTextCard & WebsiteFeature = { title, description }
+    if (item.statusType === 'active' || item.statusType === 'beta') card.statusType = item.statusType
+    if (item.variant === 'default' || item.variant === 'emphasized') card.variant = item.variant
+    for (const key of ['icon', 'stats', 'detail', 'status', 'linkLabel', 'link'] as const) {
+      const text = sanitizeCustomerDescription(item[key], '')
+      if (text) card[key] = text
+    }
+    if (Array.isArray(item.tags)) {
+      card.tags = item.tags.map((tag) => sanitizeCustomerDescription(tag, '')).filter(Boolean)
+    }
+    return [card]
+  })
+}
+
 function sanitizeWebsiteContent(value: Record<string, unknown>): WebsiteContentConfig {
   const content: WebsiteContentConfig = {}
-  content.features = pickArray<WebsiteFeature>(value, 'features')
-  content.advantages = pickArray<WebsiteTextCard>(value, 'advantages')
-  content.industries = pickArray<WebsiteTextCard>(value, 'industries')
-  content.productImages = pickArray<WebsiteShowcaseImage>(value, 'productImages')
+  content.features = sanitizeCards(pickArray<WebsiteFeature>(value, 'features'))
+  content.advantages = sanitizeCards(pickArray<WebsiteTextCard>(value, 'advantages'))
+  content.industries = sanitizeCards(pickArray<WebsiteTextCard>(value, 'industries'))
+  content.productImages = sanitizeShowcaseImages(pickArray<WebsiteShowcaseImage>(value, 'productImages'))
   content.brandVisuals = pickArray<WebsiteBrandVisual>(value, 'brandVisuals')
-  content.techFeatures = pickArray<WebsiteTextCard>(value, 'techFeatures')
-  content.versionCompare = pickArray<WebsiteCompareRow>(value, 'versionCompare')
-  content.versionHighlights = pickArray<WebsiteVersionHighlight>(value, 'versionHighlights')
   const publicLinks = value.publicLinks
   if (publicLinks && typeof publicLinks === 'object' && !Array.isArray(publicLinks)) {
     const links = publicLinks as Record<string, unknown>
     content.publicLinks = {
-      gitEnabled: links.gitEnabled === true,
-      giteeEnabled: links.giteeEnabled === true,
       openPlatformEnabled: links.openPlatformEnabled === true,
-      giteeUrl: resolveExternalHttpHref(links.giteeUrl),
     }
   }
   return content
@@ -426,58 +449,95 @@ function unwrapPayload(payload: unknown): BrandConfig | null {
   return payload as BrandConfig
 }
 
+function sanitizeCustomerDescription(raw: unknown, fallback: string) {
+  const candidate = clean(raw, '')
+  if (!candidate) return fallback
+  if (/私有化部署|开源前端|hx_qrcode_git|(?:^|\D)(?:699|980|1[,，]?280|1[,，]?680|1[,，]?880|2[,，]?280|2[,，]?680|2[,，]?980|3[,，]?980)(?!\d)/i.test(candidate)) {
+    return fallback
+  }
+  return candidate
+}
+
+function sanitizeCustomerCtaText(raw: unknown, fallback: string) {
+  const candidate = sanitizeCustomerDescription(raw, '')
+  if (!candidate || /版本与价格|预约演示/.test(candidate)) {
+    return fallback
+  }
+  return candidate
+}
+
 export function mergeSiteConfig(config?: BrandConfig | null): SiteConfig {
   if (!config) {
     return fallbackSiteConfig
   }
   const projectName = clean(config.projectName, fallbackSiteConfig.projectName)
+  const companyName = cleanPublicCompanyName(config.companyName, projectName)
   const websiteContent = parseWebsiteContent(config.websiteContentJson)
   const publicLinks = websiteContent.publicLinks || {}
-  const websiteGitUrl = resolveExternalHttpHref(config.websiteSourceUrl)
-  const websiteGiteeUrl = resolveExternalHttpHref(publicLinks.giteeUrl)
   const websiteOpenPlatformUrl = resolveExternalHttpHref(config.websiteOpenPlatformUrl)
+  const squareAsset = clean(config.squareLogo || config.logoSquare || config.logoIcon, '')
+  const mainLogo = clean(config.logo, fallbackSiteConfig.logo)
+
+  const websiteUserUrl = config.websiteUserUrl === undefined
+    ? fallbackSiteConfig.websiteUserUrl
+    : normalizeUserPortalPath(config.websiteUserUrl)
+  const websiteH5Url = normalizeOptionalEndpoint(config.websiteH5Url, fallbackSiteConfig.websiteH5Url)
+  const websiteManageUrl = normalizeOptionalEndpoint(config.websiteManageUrl, '')
+  const defaultCtaTarget = websiteUserUrl || websiteH5Url || '#platform-access'
+
   return {
     ...fallbackSiteConfig,
     projectName,
-    companyName: cleanPublicCompanyName(config.companyName, projectName),
-    logo: clean(config.logo, fallbackSiteConfig.logo),
+    companyName,
+    logo: mainLogo,
     logoWhite: clean(config.logoWhite, fallbackSiteConfig.logoWhite),
-    logoIcon: clean(config.squareLogo || config.logoIcon, clean(config.logo, fallbackSiteConfig.logoIcon)),
-    subtitle: clean(config.subtitle, fallbackSiteConfig.subtitle),
-    shareImage: clean(config.shareImage, fallbackSiteConfig.shareImage),
-    shareTitle: clean(config.shareTitle, fallbackSiteConfig.shareTitle),
-    shareDesc: clean(config.shareDesc, fallbackSiteConfig.shareDesc),
-    telphone: clean(config.telphone, fallbackSiteConfig.telphone),
-    weixin: clean(config.weixin, fallbackSiteConfig.weixin),
-    address: clean(config.address, fallbackSiteConfig.address),
-    icpNo: clean(config.icpNo, fallbackSiteConfig.icpNo),
-    copyrightText: clean(config.copyrightText, fallbackSiteConfig.copyrightText),
-    websiteEnabled: config.websiteEnabled !== false,
-    websiteDomain: clean(config.websiteDomain, fallbackSiteConfig.websiteDomain),
-    websiteSeoTitle: clean(config.websiteSeoTitle, fallbackSiteConfig.websiteSeoTitle),
-    websiteSeoDescription: clean(config.websiteSeoDescription, fallbackSiteConfig.websiteSeoDescription),
-    websiteSeoKeywords: clean(config.websiteSeoKeywords, fallbackSiteConfig.websiteSeoKeywords),
-    websiteCtaText: clean(config.websiteCtaText, fallbackSiteConfig.websiteCtaText),
+    logoIcon: squareAsset || mainLogo,
+    subtitle: sanitizeCustomerDescription(config.subtitle, fallbackSiteConfig.subtitle),
+    shareImage: resolvePublicHref(config.shareImage, ''),
+    shareTitle: sanitizeCustomerDescription(config.shareTitle, `${projectName} - ${fallbackSiteConfig.subtitle}`),
+    shareDesc: sanitizeCustomerDescription(config.shareDesc, fallbackSiteConfig.shareDesc),
+    telphone: clean(config.telphone, ''),
+    qq: clean(config.qq, ''),
+    weixin: clean(config.weixin, ''),
+    customerServiceQrCode: resolvePublicHref(config.customerServiceQrCode, ''),
+    address: clean(config.address, ''),
+    icpNo: clean(config.icpNo, ''),
+    copyrightText: clean(config.copyrightText, ''),
+    privacySubject: cleanPublicCompanyName(config.privacySubject, projectName) || companyName,
+    serviceAgreementSubject: cleanPublicCompanyName(config.serviceAgreementSubject, projectName) || companyName,
+    websiteEnabled: cleanFlag(config.websiteEnabled, true),
+    websiteDomain: clean(config.websiteDomain, ''),
+    websiteSeoTitle: sanitizeCustomerDescription(config.websiteSeoTitle, `${projectName} - 在线电子签约平台`),
+    websiteSeoDescription: sanitizeCustomerDescription(
+      config.websiteSeoDescription,
+      fallbackSiteConfig.websiteSeoDescription,
+    ),
+    websiteSeoKeywords: sanitizeCustomerDescription(config.websiteSeoKeywords, fallbackSiteConfig.websiteSeoKeywords),
+    websiteCtaText: sanitizeCustomerCtaText(config.websiteCtaText, fallbackSiteConfig.websiteCtaText),
     websiteCtaLink: resolvePublicHref(
-      normalizeCtaLink(config.websiteCtaLink, fallbackSiteConfig.websiteCtaLink),
-      fallbackSiteConfig.websiteCtaLink,
+      normalizeCtaLink(config.websiteCtaLink, defaultCtaTarget),
+      defaultCtaTarget,
     ),
-    websiteDemoUrl: resolvePublicHref(config.websiteDemoUrl, fallbackSiteConfig.websiteDemoUrl),
-    websiteUserUrl: resolvePublicHref(config.websiteUserUrl, fallbackSiteConfig.websiteUserUrl),
-    websiteManageUrl: resolvePublicHref(config.websiteManageUrl, fallbackSiteConfig.websiteManageUrl),
-    websiteH5Url: resolvePublicHref(config.websiteH5Url, fallbackSiteConfig.websiteH5Url),
-    websiteMiniProgramQrCode: resolvePublicHref(
-      config.websiteMiniProgramQrCode,
-      fallbackSiteConfig.websiteMiniProgramQrCode,
-    ),
-    websiteGitEnabled: publicLinks.gitEnabled === true && Boolean(websiteGitUrl),
-    websiteGitUrl,
-    websiteGiteeEnabled: publicLinks.giteeEnabled === true && Boolean(websiteGiteeUrl),
-    websiteGiteeUrl,
-    websiteOpenPlatformEnabled:
-      publicLinks.openPlatformEnabled === true && Boolean(websiteOpenPlatformUrl),
+    websiteDemoUrl: normalizeOptionalEndpoint(config.websiteDemoUrl, ''),
+    websiteUserUrl,
+    websiteManageUrl,
+    websiteH5Url,
+    websiteMiniProgramQrCode: resolvePublicHref(config.websiteMiniProgramQrCode, ''),
+    websiteOpenPlatformEnabled: publicLinks.openPlatformEnabled === true && Boolean(websiteOpenPlatformUrl),
     websiteOpenPlatformUrl,
     websiteContactEmail: cleanPublicContactEmail(config.websiteContactEmail),
+    modules: {
+      startContractEnabled: cleanFlag(config.startContractEnabled, true),
+      aiContractEnabled: cleanFlag(config.aiContractEnabled, true),
+      contractAuditEnabled: cleanFlag(config.contractAuditEnabled, true),
+      contractCompareEnabled: cleanFlag(config.contractCompareEnabled, true),
+      videoRecordingEnabled: cleanFlag(config.videoRecordingEnabled, true),
+      serviceAssistantEnabled: cleanFlag(config.serviceAssistantEnabled, true),
+      rechargeEnabled: cleanFlag(config.rechargeEnabled, true),
+      inviteEnabled: cleanFlag(config.inviteEnabled, true),
+      personalRegisterGiftContractCount: cleanOptionalCount(config.personalRegisterGiftContractCount),
+      enterpriseRegisterGiftContractCount: cleanOptionalCount(config.enterpriseRegisterGiftContractCount),
+    },
     websiteContent,
   }
 }
@@ -498,4 +558,3 @@ export async function getSiteConfig(): Promise<SiteConfig> {
     return applyFallbackRuntimeDefaults(fallbackSiteConfig)
   }
 }
-

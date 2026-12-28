@@ -8,17 +8,17 @@
  * share：小程序分享配置
  */
 let setting = {
-  logo: '/static/flagship-logo.svg',
-  logoWhite: '/static/flagship-logo-white.svg',
-  logoSquare: '/static/flagship-logo.svg',
-  logoIcon: '/static/flagship-logo.svg',
-  miniNavLogo: '/static/flagship-logo-white.svg',
-  loginBackground: '/static/flagship-login-bg.svg',
-  homeLogoWhiteBg: '/static/flagship-logo.svg',
-  homeBannerImages: ['https://resource.yi-types.com/new-sign/banner.webp'],
-  shareImage: '/static/flagship-share.svg',
-  agentApplyBackground: 'https://resource.yi-types.com/new-sign/yaoqing_bg.webp',
-  inviteBackground: 'https://resource.yi-types.com/new-sign/img_revenue_statistics.webp',
+  logo: '/static/login_logo.png',
+  logoWhite: '/static/login_logo.png',
+  logoSquare: '/static/login_logo.png',
+  logoIcon: '/static/login_logo.png',
+  miniNavLogo: '/static/login_logo.png',
+  loginBackground: '/static/login_glass.png',
+  homeLogoWhiteBg: '/static/login_logo.png',
+  homeBannerImages: [],
+  shareImage: '/static/home_vault_bg.jpg',
+  agentApplyBackground: '/static/home_vault_bg.jpg',
+  inviteBackground: '/static/home_vault_bg.jpg',
   appName: '一合通',
   companyName: '请配置运营主体',
   telphone: '',
@@ -40,7 +40,7 @@ let setting = {
     title: '便捷签署电子合同，用一合通',
     desc: '',
     path: '/pages/home/index',
-    imageUrl: '/static/flagship-share.svg',
+    imageUrl: '/static/home_vault_bg.jpg',
   },
 };
 

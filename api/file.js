@@ -119,11 +119,12 @@ export function imagesToPdf(data) {
 }
 
 // 合同审查
-export function auditDocument(data) {
+export function auditDocument(data, options = {}) {
   return request({
     url: `/ai/audit-document`,
     method: 'POST',
     data,
+    silent: options.silent === true,
   });
 }
 
