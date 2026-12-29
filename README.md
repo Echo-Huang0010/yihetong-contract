@@ -18,7 +18,7 @@
   <a href="https://gitee.com/yi-lian-shu-ju/Contract.Pro">Gitee</a>
 </p>
 
-> 面向企业、软件服务商、实施团队与独立开发者的私有化电子合同平台：4 套前端源码开源（`AGPL-3.0-only`），支持单域名五端 5 分钟装机、默认本机磁盘存储、28 项工具受控 AI 合同网关（MCP / OpenAPI 3.1），正式 CA 签署份额低至 `¥1.38/份`。
+> 面向企业、软件服务商、实施团队与独立开发者的私有化电子合同平台：4 套前端源码开源（`AGPL-3.0-only`），支持单域名五端 5 分钟装机、默认本机磁盘存储，内置 28 项工具受控 AI 合同网关（MCP / OpenAPI 3.1），正式签署服务支持对接权威 CA 机构。
 
 ---
 
@@ -32,8 +32,8 @@
 - [真实产品界面全景](#真实产品界面全景)
 - [单域名五端架构与 5 分钟装机](#单域名五端架构与-5-分钟装机)
 - [下载与 SHA-256 校验](#下载与-sha-256-校验)
-- [版本方案、6 档合同份额与成本对比](#版本方案6-档合同份额与成本对比)
-- [项目目录结构与开源边界](#项目目录结构与开源边界)
+- [社区公开与完整产品边界](#社区公开与完整产品边界)
+- [项目目录结构与开源协议](#项目目录结构与开源协议)
 - [常见问题 FAQ](#常见问题-faq)
 - [完整更新记录](#完整更新记录)
 - [交流与商务合作](#交流与商务合作)
@@ -44,12 +44,12 @@
 
 | 入口 | 地址 | 说明 |
 | --- | --- | --- |
-| **产品官网** | [https://yihetong.yi-types.com/](https://yihetong.yi-types.com/) | 完整产品架构、互动签约体验、视频与版本方案 |
-| **开放智能平台** | [https://smart.yi-types.com/](https://smart.yi-types.com/) | 商业授权开通、6 档合同份额选购、应用密钥与消耗对账 |
+| **产品官网** | [https://yihetong.yi-types.com/](https://yihetong.yi-types.com/) | 完整产品架构、互动签约体验、视频与版本方案说明 |
+| **开放智能平台** | [https://smart.yi-types.com/](https://smart.yi-types.com/) | 商业授权开通、正式签署服务、应用密钥与消耗对账 |
 | **在线体验（客户门户 / H5）** | [客户官网演示](https://esign.yi-types.com/) · [PC 用户端](https://esign-pc-admin.yi-types.com/) · [手机 H5](https://esign.yi-types.com/h5/) | 直接体验合同创建、发起、实名、签署与归档流程 |
 | **运营管理后台演示** | [打开管理后台](https://esign-manage-admin.yi-types.com/demo/manage/) | 隔离演示数据，账号 `18888888888`，密码 `123456` |
 | **下载社区安装包** | [下载 2.0.1-r7 统一安装包（382 MB）](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip) | Windows 图形向导 + Ubuntu 一键脚本，开源免费体验 |
-| **安装与开发文档** | [安装说明](docs/INSTALLATION.md) · [快速上手](docs/QUICKSTART.md) · [文档中心](https://smart.yi-types.com/docs.html) | 34 篇部署指南、额度核销与接口接入文档 |
+| **安装与开发文档** | [安装说明](docs/INSTALLATION.md) · [快速上手](docs/QUICKSTART.md) · [文档中心](https://smart.yi-types.com/docs.html) | 34 篇部署指南、配置手册与开放接口文档 |
 | **开源代码仓库** | [GitHub 主仓](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee 国内镜像](https://gitee.com/yi-lian-shu-ju/Contract.Pro) | 4 套前端源码（AGPL-3.0-only）、部署脚本与版本记录 |
 
 > 体验环境仅用于查看功能流程，不承诺永久保存测试数据，请勿上传真实证件、正式商业合同、公章或私钥。
@@ -74,7 +74,7 @@ Contract.Pro 围绕同一份合同打通**微信小程序、手机 H5、PC 用�
 
 - **全流程合同闭环**：覆盖合同分类、模板参数、文书编辑、Word/PDF 上传转码、多方审批、实名签署、催办分享、归档下载与台账对账。
 - **个人与多企业一体化**：同一个手机号账号可同时使用个人身份，并管理或加入多个企业主体，切换身份即按权限隔离合同、成员与印章。
-- **五端协同、自有品牌**：支持独立域名、自定义 Logo、登录背景与入口开关，彻底摆脱第三方 SaaS 域名与数据托管限制。
+- **五端协同、自有品牌**：支持独立域名、自定义 Logo、登录背景与入口开关，合同原件与业务数据留存企业自有服务器。
 - **极简私有化装机**：`v2.1.0` 支持单域名挂载五端、默认本机磁盘存储（免前置开通阿里云双 OSS 桶）、管理后台卡片加密热生效，5 分钟即可上线。
 - **AI 与业务系统原生接入**：内置 28 项受控 AI 合同工具（MCP + OpenAPI 3.1），同时提供 CLI、安装 Skill 与标准 REST 接口，方便 ERP、CRM、OA 与企业智能体集成。
 
@@ -115,12 +115,12 @@ Contract.Pro 围绕同一份合同打通**微信小程序、手机 H5、PC 用�
 ### 四、运营管理后台与热生效配置
 - 全局运营总览、用户管理、企业认证审核、个人认证记录与多角色管理员权限分配
 - 合同全量台账、模板与文书分类运营、内容资讯发布、视频签署规则维护
-- 销售订单、合同额度套餐定价、服务消耗明细与客户合同分配管理
+- 销售订单、服务消耗明细与客户合同分配管理
 - 品牌白标（Logo、名称、登录背景、官网文案、五端入口开关）与外部能力（开放平台密钥、本机/OSS 存储切换、短信、微信支付、AI 模型）均支持后台功能卡片 **AES-256-GCM 加密落库并即时热生效**
 
 ### 五、受控 AI 合同网关（28 项工具 · MCP + OpenAPI 3.1）
 - 将 28 项能力按风险严格分为「只读查询层 / 草稿与文件准备层 / 受控发起与归档层」
-- AI 负责查模板、填草稿、做条款比对与催签提醒，正式盖章与扣费动作强制保留在人工确认门禁之后
+- AI 负责查模板、填草稿、做条款比对与催签提醒，正式盖章与签发动作强制保留在人工确认门禁之后
 - 支持 Claude Code、Codex、Cursor、WorkBuddy 及企业内部智能体直连
 
 <p align="center">
@@ -174,7 +174,7 @@ Contract.Pro
 ├─ 运营管理与热配置
 │  ├─ 用户、企业、角色与管理员权限
 │  ├─ 合同、模板、文书、分类与内容资讯
-│  ├─ 实名记录、销售订单、价格套餐与服务消耗
+│  ├─ 实名记录、销售订单与服务消耗
 │  └─ 品牌白标、五端开关与 AES-256-GCM 后台加密热配置卡片
 └─ 部署与开放接入
    ├─ 单域名五端一键安装器（Windows + Linux）
@@ -191,28 +191,25 @@ Contract.Pro
 
 以下界面均截取自真实运行环境（公开前仅对敏感账号与统计值脱敏，未做概念重绘）。
 
-### 1. v2.1.0 / 移动端 v7.1 最新实景
+### 1. 白标客户官网（支持后台热换品牌、域名与入口开关）
 
-<table>
-  <tr>
-    <td width="64%" valign="top">
-      <strong>白标客户官网（支持后台热换品牌、域名与入口开关）</strong><br/><br/>
-      <img src="docs/assets/real-portal-hero.png" alt="Contract.Pro 白标客户官网" width="100%">
-    </td>
-    <td width="36%" valign="top" align="center">
-      <strong>小程序 / H5 v7.1 企业工作台首页</strong><br/><br/>
-      <img src="docs/assets/real-mini-home-v71.png" alt="Contract.Pro 移动端 v7.1 首页" width="100%">
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/assets/real-portal-hero.png" alt="Contract.Pro 白标客户官网" width="100%">
+</p>
 
-**开放智能平台客户工作台（`https://smart.yi-types.com/`）**
+### 2. 微信小程序 / H5 移动端 v7.1（企业与个人双工作台）
+
+<p align="center">
+  <img src="docs/assets/real-mini-home-v71.png" alt="Contract.Pro 移动端 v7.1 首页" width="320">
+</p>
+
+### 3. 开放智能平台客户工作台（`https://smart.yi-types.com/`）
 
 <p align="center">
   <img src="docs/assets/real-openplatform-customer.png" alt="一合通开放智能平台客户工作台" width="100%">
 </p>
 
-### 2. 运营管理后台实景（总览 / 文书分类 / 视频签署规则 / 品牌与入口配置）
+### 4. 运营管理后台实景（总览 / 品牌配置 / 文书分类 / 视频签署规则）
 
 <table>
   <tr>
@@ -237,14 +234,9 @@ Contract.Pro
   </tr>
 </table>
 
-### 3. 完整业务功能模块图文导览（移动端 · Web 用户端 · 运营平台端）
+### 5. 完整业务功能模块图文导览（移动端 · Web 用户端 · 运营平台端）
 
 以下保留完整的功能模块实景记录，便于在部署前逐项了解合同发起、实名认证、签章权限、一对多批量签署、Web 签署及后台全模块操作细节（早期截图视觉样式已随新版持续升级，具体交互以当前在线体验环境为准）。
-
-<p align="center">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/7.png" alt="Contract.Pro 功能导览总览" width="49%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/8.png" alt="Contract.Pro 合同业务能力总览" width="49%">
-</p>
 
 <details open>
 <summary><strong>📱 移动端用户端全模块（发起 / 实名 / 印章 / 成员权限 / 模板 / 一对多批量发起 / 催办提醒）</strong></summary>
@@ -253,41 +245,39 @@ Contract.Pro
 
 > **快捷发起与多方参与人配置**：支持同时添加多个人或多家企业作为签署方，灵活设置有效期与签署顺序。
 
-<p>
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/23.png" alt="移动端发起合同" width="49%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/3.png" alt="移动端配置多方签署人" width="49%">
-</p>
+![移动端发起合同](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/23.png)
 
-> **企业认证、个人中心与额度套餐**：企业正式签署前完成企业实名与法人核验；登录后统一管理企业、印章、文件与合同额度。
+![移动端配置多方签署人](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/3.png)
 
-<p>
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/1.png" alt="企业认证与套餐额度" width="49%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/4.png" alt="个人中心与企业功能入口" width="49%">
-</p>
+> **企业认证、个人中心与业务入口**：企业正式签署前完成企业实名与法人核验；登录后统一管理企业、印章、文件与合同额度。
+
+![企业认证与额度入口](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/1.png)
+
+![个人中心与企业功能入口](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/4.png)
 
 > **个性签名、企业印章与人脸实名核验**：支持手写与个性签名保存、企业公章/骑缝章维护，以及人证比对与人脸实名核验。
 
-<p>
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/16.png" alt="个人签名与企业印章" width="32%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/19.png" alt="企业成员与用章授权" width="32%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/2.png" alt="个人实名认证核验" width="32%">
-</p>
+![个人签名与企业印章](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/16.png)
 
-> **合同详情签署、企业数字证书、模板选用与临时文件管理**：详情页可追踪各方进度并直接盖章；支持从合同模板或已上传临时文件快速发起。
+![企业成员与用章授权](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/19.png)
 
-<p>
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/11.png" alt="合同详情与在线签章" width="32%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/20.png" alt="企业数字证书与印章权限" width="32%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/30.png" alt="平台合同模板库" width="32%">
-</p>
+![个人实名认证核验](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/2.png)
+
+> **合同详情签署、企业数字证书、模板选用与文件管理**：详情页可追踪各方进度并直接盖章；支持从合同模板或已上传临时文件快速发起。
+
+![合同详情与在线签章](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/11.png)
+
+![企业数字证书与印章权限](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/20.png)
+
+![平台合同模板库](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/30.png)
 
 > **临时文件管理、一对多批量发起与签署通知**：适合人事入职、经销商协议等甲方固定、乙方批量签署场景，自动向参与方推送签署与完成通知。
 
-<p>
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/21.png" alt="合同文件管理" width="32%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/24.png" alt="一对多批量发起合同" width="32%">
-  <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/6.png" alt="签署提醒与完成通知" width="32%">
-</p>
+![合同文件管理](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/21.png)
+
+![一对多批量发起合同](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/24.png)
+
+![签署提醒与完成通知](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/6.png)
 
 </details>
 
@@ -316,13 +306,13 @@ Contract.Pro
 </table>
 
 > **账号与安全设置**：支持登录密码与常用个人设置管理。
->
-> <img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/a9.png" alt="Web 账号与密码设置" width="50%">
+
+![Web 账号与密码设置](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/a9.png)
 
 </details>
 
 <details>
-<summary><strong>🛠 运营管理平台端全模块（数据概况 / 实名审核 / 销售订单 / 消耗流水 / 价格套餐 / 模板与动态参数）</strong></summary>
+<summary><strong>🛠 运营管理平台端全模块（数据概况 / 实名审核 / 订单流水 / 模板分类与动态参数）</strong></summary>
 
 <br/>
 
@@ -333,25 +323,25 @@ Contract.Pro
   </tr>
   <tr>
     <td width="50%"><strong>企业实名认证记录</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d3.png" alt="企业实名认证记录" width="100%"></td>
-    <td width="50%"><strong>销售订单管理</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d5.png" alt="销售订单管理" width="100%"></td>
+    <td width="50%"><strong>业务订单记录</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d5.png" alt="业务订单记录" width="100%"></td>
   </tr>
   <tr>
     <td width="50%"><strong>合同服务消耗流水</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d6.png" alt="服务消耗记录" width="100%"></td>
-    <td width="50%"><strong>个人与企业套餐价格配置</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d7.png" alt="价格套餐设置" width="100%"></td>
-  </tr>
-  <tr>
     <td width="50%"><strong>管理员角色与权限管理</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d8.png" alt="管理员角色权限" width="100%"></td>
-    <td width="50%"><strong>合同模板分类维护</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d9.png" alt="合同模板分类" width="100%"></td>
   </tr>
   <tr>
+    <td width="50%"><strong>合同模板分类维护</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d9.png" alt="合同模板分类" width="100%"></td>
     <td width="50%"><strong>预设多方签署对象（支持最多 10 方）</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d0.png" alt="模板预设签署方" width="100%"></td>
-    <td width="50%"><strong>模板动态参数与固定条款编辑</strong><br/><img src="https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d10.png" alt="模板动态参数配置" width="100%"></td>
   </tr>
 </table>
 
+> **模板动态参数与固定条款编辑**：支持按业务配置可填字段与预设固定条款，方便同类合同重复发起。
+
+![模板动态参数配置](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/assets/history/d10.png)
+
 </details>
 
-### 4. 小程序扫码体验
+### 6. 小程序扫码体验
 
 <p align="center">
   <img src="https://esign.yi-types.com/r/yihetong-standard/mini-program-qrcode.jpeg" alt="Contract.Pro 微信小程序体验二维码" width="220">
@@ -416,50 +406,19 @@ sha256sum yihetong-community-installer-2.0.1-r7-installer-20260922.zip
 
 ---
 
-## 版本方案、6 档合同份额与成本对比
+## 社区公开与完整产品边界
 
-### 1. 软件授权与交付服务
+Contract.Pro 通过两种交付形态服务不同阶段的用户：
 
-| 版本 | 挂牌价 | 现行价格 | 包含内容与适用场景 |
-| --- | --- | --- | --- |
-| **免费体验版** | `¥0` | **`¥0`** | 开源 4 套前端源码（`AGPL-3.0-only`）+ 统一社区安装包 + 在线演示环境（不含正式 CA 签署） |
-| **基础商业年付版** | `¥1,280/年` | 自助价 **`¥980/年`** | 单生产实例完整功能 + 单域名五端 + 28 项工具 AI 合同网关 + **送 10 份测试合同**；年付全包 **`¥2,680`** |
-| **永久买断商业版（主推）** | `¥2,980` | 自助买断 **`¥2,280`** | 当前大版本永久运行 + 28 项工具 AI 合同网关 + **送 20 份合同**；次年起可选 `¥680/年` 更新包，不续费老版本永久可用 |
-| **全包交付旗舰版** | `¥4,280` | **`¥3,980`** | 永久买断 + 工程师远程代装 + 域名证书联调 + 小程序上架指导 + 1 年专属服务群 |
-
-- **单买人工服务**：工程师远程代装 **`¥1,200/次`**、微信小程序上架指导 **`¥800/次`**。
-- **商务条款**：详见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)；授权与额度统一在 [开放智能平台](https://smart.yi-types.com/) 开通管理。
-
-### 2. 正式签署合同额度包（6 档阶梯，开放平台自助核销）
-
-| 档位 | 套餐名称 | 价格 | 合同份数 | 折合单价 | 有效期 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `¥100 短效体验包` | `¥100` | **35 份** | `¥2.86/份` | **90 天** |
-| 2 | `¥300 标准包` | `¥300` | **115 份** | `¥2.61/份` | **1 年** |
-| 3 | `¥1,000 成长包` | `¥1,000` | **430 份** | `¥2.33/份` | **1 年** |
-| 4 | `¥3,000 企业包` | `¥3,000` | **1,420 份** | `¥2.11/份` | **1 年** |
-| 5 | **`¥5,000 专业包（主推）`** | **`¥5,000`** | **3,000 份** | **`¥1.67/份`** | **1 年** |
-| 6 | **`¥8,000 大客包`** | **`¥8,000`** | **5,800 份** | **`¥1.38/份`** | **1 年** |
-
-### 3. 3 年总拥有成本对比（年签 3,000 份 / 3 年 9,000 份示例）
-
-<p align="center">
-  <img src="docs/assets/articles/10-cost-comparison-card.png" alt="Contract.Pro 私有化自建与公有云 SaaS 3 年成本对比" width="100%">
-</p>
-
-| 对比维度 | 传统公有云 SaaS 电子签（按 ¥6/份估算） | 一合通 Contract.Pro 永久买断自建 |
+| 维度 | 社区开源体验版（AGPL-3.0-only） | 商业授权与完整产品服务 |
 | --- | --- | --- |
-| 软件与接口授权（3 年） | 常见含年度企业版服务费与接口对接费 | 永久买断 **`¥2,280`**（送 20 份；次年起 `¥680/年` 更新包按需可选） |
-| 9,000 份正式签署（3 年） | 约 `¥54,000` | 3 × `¥5,000 专业包` = **`¥15,000`**（`¥1.67/份`；选大客包低至 **`¥1.38/份`**） |
-| 3 年合计支出（不含服务器） | 约 `¥54,000+` | **`¥17,280`**（含 2 年可选更新包为 `¥18,640`），节省 **65%+** |
-| 品牌与数据主权 | 挂靠第三方域名，合同留存公有云 | 自有域名、自有品牌、本机硬盘/自有云盘存储，原件完全留存企业 |
+| **包含内容** | 小程序、H5、PC 用户端、白标客户官网 4 套前端源码 + 统一社区安装包 + 部署手册 + CLI / Skill 工具 | 生产实例授权、完整运营管理后台与服务端运行交付、正式 CA 电子签署服务、合同额度、交钥匙部署与持续更新支持 |
+| **适用场景** | 个人学习、技术评估、单机/内网流程体验与前端二次开发 | 企业正式上线、独立品牌运营、大批量合法电子签署、小程序上架与企业级集成交付 |
+| **获取方式** | 直接在本仓库克隆代码或下载上方统一社区安装包 | 前往 [一合通产品官网](https://yihetong.yi-types.com/) 或 [开放智能平台](https://smart.yi-types.com/) 查看方案，或直接文末扫码联系团队 |
 
 ---
 
-## 项目目录结构与开源边界
-
-- **社区开源内容（`AGPL-3.0-only`）**：微信小程序、手机 H5、PC 用户端与白标客户官网 4 套完整前端源码 + 统一社区安装运行包 + 部署手册 + 安装 CLI/Skill。
-- **商业闭源交付**：运营管理后台、服务端后端编译运行包、正式 CA 签署服务、商业授权、合同额度与交付支持。
+## 项目目录结构与开源协议
 
 <details>
 <summary>展开查看仓库目录结构</summary>
@@ -483,11 +442,11 @@ yihetong-contract
 ├─ deploy
 │  ├─ AI_AUTO_INSTALL.json     AI 助手全自动装机与健康探针标准清单
 │  └─ customer-profile         客户配置包模板
-├─ docs                        安装说明、FAQ、GEO 元数据、安全与公开范围文档
+├─ docs                        安装说明、FAQ、安全与公开范围文档
 ├─ docs/assets                 真实运行界面截图、架构图与宣传海报
-├─ llms.txt                    AI 检索与选型结构化说明
+├─ llms.txt                    结构化产品选型说明
 ├─ LICENSE                     AGPL-3.0-only 社区许可证
-└─ COMMERCIAL-LICENSE.md       商业许可与 6 档合同份额说明
+└─ COMMERCIAL-LICENSE.md       商业许可说明
 ```
 
 </details>
@@ -519,9 +478,8 @@ yihetong-contract
 
 ### Contract.Pro v2.1.0（当前）
 - 同步移动端 v7.1 五大主工作台（首页、合同、AI 助手、个人中心、登录）与白标客户官网前端源码
-- 落地透明标价商业授权（`¥0` 体验 / `¥980/年` 年付 / `¥2,280` 永久买断 / `¥3,980` 全包旗舰）与 6 档合同份额包（`¥100` 起，大客包低至 `¥1.38/份`）
 - 新增单域名（测试支持单 IP）挂载五端网关路由，默认启用本机磁盘存储，支持管理后台配置卡片 AES-256-GCM 加密保存并热生效
-- 开放智能平台升级 120 位加密防伪自助兑换码（库内零明文加盐摘要 + 账号/IP 双维频控 + 数据库原子一次性核销）
+- 开放智能平台升级高强度加密防伪自助兑换机制，强化安全与对账可追溯能力
 - 新增 `deploy/AI_AUTO_INSTALL.json`、`llms.txt` 与 28 项工具受控 AI 合同网关架构文档
 
 <details>
@@ -537,7 +495,7 @@ yihetong-contract
 - **V2.1.0**：新增内容资讯模块、后台用户合同分配，优化个人与企业实名认证流程
 - **V2.0.0**：全面更新移动端视觉；新增一对多批量发起、个性签名、图片识别转在线合同、草稿箱、发起人催办、文件管理与合同详情分享
 - **V1.5.5 / V1.5.0**：新增实名认证人证比对、完成通知、代发起合同、个人/企业身份切换与内部审批非证据链合同流
-- **V1.1.2 / V1.1.1 / V1.1.0**：新增后台企业合同查看、套餐份数配置、多合同模板与应用内签署通知
+- **V1.1.2 / V1.1.1 / V1.1.0**：新增后台企业合同查看、合同额度管理、多合同模板与应用内签署通知
 
 </details>
 
@@ -545,7 +503,7 @@ yihetong-contract
 
 ## 交流与商务合作
 
-如果你有私有化部署评估、商业授权与合同份额采购、企业定制集成或技术交流需求，欢迎扫码添加一合通官方团队微信：
+如果你有私有化部署评估、商业授权与正式签署咨询、企业定制集成或技术交流需求，欢迎扫码添加一合通官方团队微信：
 
 <p align="center">
   <img src="https://esign.yi-types.com/r/yihetong-standard/customer-service-qr.png" alt="一合通官方团队微信二维码" width="200">
