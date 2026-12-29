@@ -20,7 +20,7 @@ const forbiddenPromptPatterns = [
 ]
 
 const secretPatterns = [
-  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
+  /-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[\r\n]+[\s\S]+?-----END (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/,
   /\b(?:sk|ghp|github_pat|xox[baprs])[-_][A-Za-z0-9_-]{16,}\b/,
 ]
 const secretAssignmentPattern = /^\s*(?:password|appsecret|api[_-]?key|access[_-]?key[_-]?secret|private[_-]?key)\s*[:=]\s*(.*)$/gim

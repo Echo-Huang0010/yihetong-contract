@@ -4,37 +4,37 @@
   "product": "Contract.Pro",
   "product_version": "2.1.0",
   "legacy_source_snapshot_base_commit": "81485c9bf2bb62e852355951e06dace33d4726c4",
-  "installer_source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595",
+  "installer_source_commit": "86330da88068a554987bc31eae460203a921aad6",
   "components": [
     {
       "id": "mini-h5",
       "public_path": ".",
       "delivery": "sanitized_source",
-      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
+      "source_commit": "86330da88068a554987bc31eae460203a921aad6"
     },
     {
       "id": "pc-user",
       "public_path": "frontends/pc",
       "delivery": "sanitized_source",
-      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
+      "source_commit": "86330da88068a554987bc31eae460203a921aad6"
     },
     {
       "id": "official-website",
       "public_path": "frontends/website",
       "delivery": "sanitized_source",
-      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
+      "source_commit": "86330da88068a554987bc31eae460203a921aad6"
     },
     {
       "id": "installer-cli-skill-mcp",
       "public_path": "installer",
       "delivery": "source_and_release_artifact",
-      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
+      "source_commit": "86330da88068a554987bc31eae460203a921aad6"
     },
     {
       "id": "contract-plugin-2.2.2",
       "public_path": "contract-plugin",
       "delivery": "source_and_release_artifact",
-      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
+      "source_commit": "86330da88068a554987bc31eae460203a921aad6"
     }
   ],
   "vendored_components": [
@@ -128,8 +128,8 @@
     {
       "id": "community-installer-2.1.0",
       "url": "https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip",
-      "bytes": 395455958,
-      "sha256": "671628e84276b22e474a1e8d000a70f510ec7be530f74e7bd66037e20289921a"
+      "bytes": 395460555,
+      "sha256": "67945e25a625a858be4134c6c2c79b3e1d5e4701d2ed50e4d9e665f66982e3c5"
     },
     {
       "id": "contract-plugin-2.2.2",

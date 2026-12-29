@@ -390,7 +390,7 @@ https://sign.your-company.com
 
 | 交付物 | 下载地址 | 大小 / SHA-256 |
 | --- | --- | --- |
-| **统一社区安装包（Windows + Linux）** | [下载 yihetong-community-installer-2.1.0.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip) | `395,455,958` 字节<br/>`671628e84276b22e474a1e8d000a70f510ec7be530f74e7bd66037e20289921a` |
+| **统一社区安装包（Windows + Linux）** | [下载 yihetong-community-installer-2.1.0.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip) | `395,460,555` 字节<br/>`67945e25a625a858be4134c6c2c79b3e1d5e4701d2ed50e4d9e665f66982e3c5` |
 | **合同插件包 2.2.2（CLI / Skill / MCP）** | [下载 yihetong-contract.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-contract.zip) | `2,169,776` 字节<br/>`86fb56f7695c1ba07866d9f4ca7b0b5b5f6079523a64981f263c180a5606c782` |
 | **SHA-256 校验清单** | [PACKAGE_SHA256SUMS.txt](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/PACKAGE_SHA256SUMS.txt) | 完整安装与回退指引见 [docs/INSTALLATION.md](docs/INSTALLATION.md) · [docs/CONTRACT_PLUGIN.md](docs/CONTRACT_PLUGIN.md) |
 

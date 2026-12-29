@@ -39,8 +39,8 @@
 可直接下载经过校验的社区安装包（社区体验免费 `¥0`，不要求 License 或 Lease，正式签署保持关闭）：
 
 - 社区安装包：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip>
-- 文件大小：`395455958` 字节
-- SHA-256：`671628e84276b22e474a1e8d000a70f510ec7be530f74e7bd66037e20289921a`
+- 文件大小：`395460555` 字节
+- SHA-256：`67945e25a625a858be4134c6c2c79b3e1d5e4701d2ed50e4d9e665f66982e3c5`
 - 合同插件 2.2.2：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-contract.zip>
 - 合同插件 SHA-256：`86fb56f7695c1ba07866d9f4ca7b0b5b5f6079523a64981f263c180a5606c782`
 - 校验清单：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/PACKAGE_SHA256SUMS.txt>

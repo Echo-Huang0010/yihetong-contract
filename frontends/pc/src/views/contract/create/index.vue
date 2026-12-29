@@ -1325,7 +1325,7 @@
         this.aiGenerateLoading = true;
         this.aiGenerateFeedback = '';
 
-        // 调用AI生成接口
+        // 调用AI生成接口（温度与最大token由服务端部署配置统一控制）
         const params = {
           messages: [
             {
@@ -1333,9 +1333,7 @@
               content: this.aiPrompt.trim(),
             },
           ],
-          temperature: 0.7,
           stream: false,
-          maxTokens: 4096,
         };
 
         // 使用新的接口函数生成合同内容

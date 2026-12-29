@@ -166,7 +166,7 @@ export default {
         title: '正在生成内容，请稍后...'
       });
 
-      // 调用AI接口生成合同
+      // 调用AI接口生成合同（温度与最大token由服务端部署配置统一控制）
       aiGenerateContract({
         messages: [
           {
@@ -174,9 +174,7 @@ export default {
             content: this.prompt
           }
         ],
-        temperature: 0.7,
-        stream: false,
-        maxTokens: 4096
+        stream: false
       }).then(res => {
         uni.hideLoading();
         this.loading = false;
