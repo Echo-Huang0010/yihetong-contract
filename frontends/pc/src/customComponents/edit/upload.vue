@@ -27,9 +27,10 @@
 <script lang="ts" setup>
   import { ref, watch } from 'vue';
   import { uploadFileOss } from '@/customComponents/utils/upload';
+  import { normalizeApiBaseUrl } from '@/utils/api-base';
   import { Message } from '@arco-design/web-vue';
 
-  const baseUrl = import.meta.env.VITE_API_BASE_URL;
+  const baseUrl = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
   const props = defineProps({
     defaultValue: {
       type: [Array, String],

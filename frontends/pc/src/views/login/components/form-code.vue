@@ -179,11 +179,6 @@
     try {
       const data = await userStore.login(userInfo as LoginData);
 
-      if (!data.data?.authentication) {
-        visible.value = true;
-        return;
-      }
-
       window.setTimeout(() => {
         const { redirect, ...othersQuery } = router.currentRoute.value.query;
         router.push({
@@ -194,7 +189,11 @@
         });
       }, 300);
 
-      Message.success('登录成功');
+      if (data.data?.authentication) {
+        Message.success('登录成功');
+      } else {
+        Message.warning('登录成功，当前账号尚未实名认证，部分功能需认证后使用');
+      }
     } catch (error) {
       console.error('登录失败', error);
       errorMsg.value = '登录失败，请检查账号和验证码';

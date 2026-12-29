@@ -3,11 +3,13 @@ import os from 'node:os'
 import path from 'node:path'
 import process from 'node:process'
 import { cliRoot, repoRoot, YhtError } from './common.mjs'
+import { deriveGatewayMcpUrl, OFFICIAL_MCP_GATEWAY_URL } from './mcp-baseline.mjs'
 
 export const CONTRACT_CONNECTIONS_SCHEMA = 'yht-contract-connections/v1'
 export const OFFICIAL_CONTRACT_PROFILE_ID = 'yihetong-official'
 export const OFFICIAL_CONTRACT_API_BASE_URL = 'https://esign.yi-types.com'
 export const OPEN_INTELLIGENT_PLATFORM_HOST = 'openapi.yi-types.com'
+export const CONTRACT_MCP_AUTH_MODES = Object.freeze(['oauth2', 's2s', 'bearer'])
 
 const SECRET_PREFIXES = Object.freeze({
   phoneRef: 'YHT_CONTRACT_PHONE',
@@ -15,6 +17,8 @@ const SECRET_PREFIXES = Object.freeze({
   challengeAnswerRef: 'YHT_CONTRACT_CHALLENGE_ANSWER',
   inviteCodeRef: 'YHT_CONTRACT_INVITE_CODE',
 })
+
+const MCP_SECRET_REF_PATTERN = /^YHT_(?:MCP|AI_GATEWAY)_[A-Z][A-Z0-9_]{0,48}$/
 
 export function defaultContractProfileFile() {
   const root = process.env.APPDATA || path.join(os.homedir(), '.config')
@@ -34,6 +38,12 @@ export function officialContractConnection({ environment = process.env } = {}) {
   return normalizeProfile(OFFICIAL_CONTRACT_PROFILE_ID, {
     connectionId: 'yihetong-official-primary',
     apiBaseUrl: OFFICIAL_CONTRACT_API_BASE_URL,
+    mcpUrl: OFFICIAL_MCP_GATEWAY_URL,
+    authMode: 'oauth2',
+    mcpAuth: {
+      bearerTokenRef: 'YHT_MCP_GATEWAY_TOKEN',
+      s2sSecretRef: null,
+    },
     tenantId: 'yihetong-official',
     customerId: 'yihetong-official',
     statePath: path.join(dataDir, 'state', 'official.json'),
@@ -124,6 +134,18 @@ function assertExternalStatePath(statePath, profileId) {
   return resolvedStatePath
 }
 
+function mcpSecretReference(value, field) {
+  if (value === undefined || value === null || value === '') return null
+  const reference = String(value).trim()
+  if (!MCP_SECRET_REF_PATTERN.test(reference)) {
+    throw new YhtError(`Connection profile MCP secret reference must use the YHT_MCP_* or YHT_AI_GATEWAY_* namespace`, {
+      code: 'CONNECTION_SECRET_REF_INVALID',
+      details: [{ field: `mcpAuth.${field}`, reference }],
+    })
+  }
+  return reference
+}
+
 function normalizeProfile(profileId, input, profileFile) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new YhtError('The selected contract connection profile is invalid', {
@@ -133,6 +155,29 @@ function normalizeProfile(profileId, input, profileFile) {
   }
   const connectionId = nonEmpty(input.connectionId, 'connectionId')
   const apiBaseUrl = nonEmpty(input.apiBaseUrl || input.baseUrl, 'apiBaseUrl')
+  const mcpPath = input.mcpPath !== undefined && input.mcpPath !== null && String(input.mcpPath).trim() !== ''
+    ? String(input.mcpPath).trim()
+    : '/mcp'
+  const mcpUrl = deriveGatewayMcpUrl({ mcpUrl: input.mcpUrl, apiBaseUrl, mcpPath })
+  const authMode = input.authMode === undefined || input.authMode === null || String(input.authMode).trim() === ''
+    ? 'oauth2'
+    : String(input.authMode).trim().toLowerCase()
+  if (!CONTRACT_MCP_AUTH_MODES.includes(authMode)) {
+    throw new YhtError('Connection profile authMode must be oauth2, s2s, or bearer', {
+      code: 'CONNECTION_PROFILE_INVALID',
+      details: [{ profileId, field: 'authMode' }],
+    })
+  }
+  if (input.mcpAuth !== undefined && input.mcpAuth !== null && (typeof input.mcpAuth !== 'object' || Array.isArray(input.mcpAuth))) {
+    throw new YhtError('Connection profile mcpAuth must be an object of non-secret environment references', {
+      code: 'CONNECTION_PROFILE_INVALID',
+      details: [{ profileId, field: 'mcpAuth' }],
+    })
+  }
+  const mcpAuth = {
+    bearerTokenRef: mcpSecretReference(input.mcpAuth?.bearerTokenRef, 'bearerTokenRef'),
+    s2sSecretRef: mcpSecretReference(input.mcpAuth?.s2sSecretRef, 's2sSecretRef'),
+  }
   const tenantId = nonEmpty(input.tenantId, 'tenantId')
   const customerId = nonEmpty(input.customerId, 'customerId')
   const statePath = nonEmpty(input.statePath, 'statePath')
@@ -143,25 +188,45 @@ function normalizeProfile(profileId, input, profileFile) {
     })
   }
   const resolvedStatePath = assertExternalStatePath(statePath, profileId)
-  const method = String(input.auth?.method || '').trim().toLowerCase()
-  if (!['password', 'sms'].includes(method)) {
-    throw new YhtError('Connection profile auth.method must be password or sms', {
-      code: 'CONNECTION_PROFILE_INVALID',
-      details: [{ profileId, field: 'auth.method' }],
-    })
-  }
-  const auth = {
-    method,
-    phoneRef: secretReference(input.auth?.phoneRef, 'phoneRef'),
-    secretRef: secretReference(input.auth?.secretRef, 'secretRef'),
-    challengeAnswerRef: secretReference(input.auth?.challengeAnswerRef, 'challengeAnswerRef', { optional: method !== 'sms' }),
-    inviteCodeRef: secretReference(input.auth?.inviteCodeRef, 'inviteCodeRef', { optional: true }),
-  }
-  if (method === 'sms' && !auth.challengeAnswerRef) {
-    throw new YhtError('SMS connection profiles require auth.challengeAnswerRef', {
-      code: 'CONNECTION_PROFILE_INVALID',
-      details: [{ profileId, field: 'auth.challengeAnswerRef' }],
-    })
+  let auth
+  if (input.auth === undefined || input.auth === null) {
+    auth = {
+      method: authMode,
+      phoneRef: null,
+      secretRef: null,
+      challengeAnswerRef: null,
+      inviteCodeRef: null,
+    }
+  } else {
+    const method = String(input.auth?.method || '').trim().toLowerCase()
+    if (['password', 'sms'].includes(method)) {
+      auth = {
+        method,
+        phoneRef: secretReference(input.auth?.phoneRef, 'phoneRef'),
+        secretRef: secretReference(input.auth?.secretRef, 'secretRef'),
+        challengeAnswerRef: secretReference(input.auth?.challengeAnswerRef, 'challengeAnswerRef', { optional: method !== 'sms' }),
+        inviteCodeRef: secretReference(input.auth?.inviteCodeRef, 'inviteCodeRef', { optional: true }),
+      }
+      if (method === 'sms' && !auth.challengeAnswerRef) {
+        throw new YhtError('SMS connection profiles require auth.challengeAnswerRef', {
+          code: 'CONNECTION_PROFILE_INVALID',
+          details: [{ profileId, field: 'auth.challengeAnswerRef' }],
+        })
+      }
+    } else if (CONTRACT_MCP_AUTH_MODES.includes(method)) {
+      auth = {
+        method,
+        phoneRef: secretReference(input.auth?.phoneRef, 'phoneRef', { optional: true }),
+        secretRef: secretReference(input.auth?.secretRef, 'secretRef', { optional: true }),
+        challengeAnswerRef: secretReference(input.auth?.challengeAnswerRef, 'challengeAnswerRef', { optional: true }),
+        inviteCodeRef: secretReference(input.auth?.inviteCodeRef, 'inviteCodeRef', { optional: true }),
+      }
+    } else {
+      throw new YhtError('Connection profile auth.method must be password, sms, oauth2, s2s, or bearer', {
+        code: 'CONNECTION_PROFILE_INVALID',
+        details: [{ profileId, field: 'auth.method' }],
+      })
+    }
   }
   const downloadHosts = input.downloadHosts === undefined ? [] : input.downloadHosts
   if (!Array.isArray(downloadHosts) || downloadHosts.some((item) => !String(item || '').trim())) {
@@ -188,6 +253,9 @@ function normalizeProfile(profileId, input, profileFile) {
     profileId,
     connectionId,
     apiBaseUrl,
+    mcpUrl,
+    authMode,
+    mcpAuth,
     tenantId,
     customerId,
     statePath: resolvedStatePath,
@@ -224,6 +292,7 @@ export function resolveContractConnection({
   profileFile: explicitProfileFile,
   profileId: explicitProfileId,
   baseUrl: explicitBaseUrl,
+  mcpUrl: explicitMcpUrl,
   statePath: explicitStatePath,
   environment = process.env,
 } = {}) {
@@ -238,7 +307,12 @@ export function resolveContractConnection({
       })
     }
     const profile = officialContractConnection({ environment })
-    profile.apiBaseUrl = String(explicitBaseUrl || profile.apiBaseUrl)
+    if (explicitBaseUrl) {
+      profile.apiBaseUrl = String(explicitBaseUrl)
+      profile.mcpUrl = deriveGatewayMcpUrl({ mcpUrl: explicitMcpUrl, apiBaseUrl: profile.apiBaseUrl })
+    } else if (explicitMcpUrl) {
+      profile.mcpUrl = deriveGatewayMcpUrl({ mcpUrl: explicitMcpUrl })
+    }
     profile.statePath = assertExternalStatePath(String(explicitStatePath || profile.statePath), profile.profileId)
     return profile
   }
@@ -272,10 +346,23 @@ export function resolveContractConnection({
       details: [{ profileFile, profileId }],
     })
   }
-  const profile = normalizeProfile(profileId, registry.profiles[profileId], profileFile)
+  const rawProfile = registry.profiles[profileId]
+  const profile = normalizeProfile(profileId, rawProfile, profileFile)
   const environmentBaseUrl = explicitSelection ? null : environment.YHT_CONTRACT_BASE_URL
   const environmentStatePath = explicitSelection ? null : environment.YHT_CONTRACT_STATE
-  profile.apiBaseUrl = String(explicitBaseUrl || environmentBaseUrl || profile.apiBaseUrl)
+  const overriddenBaseUrl = explicitBaseUrl || environmentBaseUrl
+  if (overriddenBaseUrl) {
+    profile.apiBaseUrl = String(overriddenBaseUrl)
+    if (!rawProfile.mcpUrl || explicitMcpUrl) {
+      profile.mcpUrl = deriveGatewayMcpUrl({
+        mcpUrl: explicitMcpUrl,
+        apiBaseUrl: profile.apiBaseUrl,
+        mcpPath: rawProfile.mcpPath || '/mcp',
+      })
+    }
+  } else if (explicitMcpUrl) {
+    profile.mcpUrl = deriveGatewayMcpUrl({ mcpUrl: explicitMcpUrl })
+  }
   profile.statePath = assertExternalStatePath(String(explicitStatePath || environmentStatePath || profile.statePath), profileId)
   const environmentDownloadHosts = explicitSelection ? null : environment.YHT_CONTRACT_DOWNLOAD_HOSTS
   if (environmentDownloadHosts) profile.downloadHosts = String(environmentDownloadHosts).split(',').map((item) => item.trim()).filter(Boolean)

@@ -111,7 +111,7 @@ export function doctorChecks(profile) {
   if (profile) {
     const ports = [profile.deployment.ports.api, profile.deployment.ports.website]
     checks.push({ id: 'port-uniqueness', ok: new Set(ports).size === ports.length, actual: ports, expected: 'unique' })
-    checks.push({ id: 'provider-scope', ok: profile.storage.provider === 'aliyun-oss', actual: profile.storage.provider, expected: 'aliyun-oss' })
+    checks.push({ id: 'provider-scope', ok: ['aliyun-oss', 'local'].includes(profile.storage.provider), actual: profile.storage.provider, expected: 'aliyun-oss|local' })
   }
   const osRelease = readOsRelease()
   return {

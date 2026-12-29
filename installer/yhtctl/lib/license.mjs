@@ -37,7 +37,7 @@ export const OFFICIAL_TRUST_BUNDLE_RELATIVE = 'commercial/official-trust-bundle.
 
 const ACTIVATION_FILES = Object.freeze({
   identity: 'instance.json',
-  ['private' + 'Key']: 'instance-private.pem',
+  privateKey: 'instance-private.pem',
   publicKey: 'instance-public.pem',
   license: 'license.json',
   lease: 'lease.json',
@@ -423,7 +423,11 @@ function contextChecks(payload, { profile, profileFingerprint, version, installe
   if (payload.instanceKeyFingerprint !== identity.publicKeyFingerprint) failures.push('instance_key')
   if (payload.customerCodeHash !== sha256(profile.metadata.customerCode)) failures.push('customer_code')
   if (payload.profileFingerprint && payload.profileFingerprint !== profileFingerprint) failures.push('profile_fingerprint')
-  if (Array.isArray(payload.allowedVersions) && !payload.allowedVersions.includes(version)) failures.push('version')
+  if (payload.licenseModel === 'advanced_perpetual_major') {
+    const major = String(version ?? '').trim().split('.')[0]
+    if (!Number.isInteger(payload.purchasedMajorVersion) || payload.purchasedMajorVersion <= 0
+        || !/^\d+$/.test(major) || Number(major) !== payload.purchasedMajorVersion) failures.push('version')
+  } else if (Array.isArray(payload.allowedVersions) && !payload.allowedVersions.includes(version)) failures.push('version')
   if (payload.installerManifestFingerprint
       && payload.installerManifestFingerprint !== installerManifestFingerprint) failures.push('installer_manifest')
   return failures
@@ -465,6 +469,8 @@ export function evaluateCommercialAuthorization({
     allowHistoricalArtifactKey: true,
   })
   const payload = verifiedLicense.payload
+  const basicAnnual = payload.licenseModel === 'basic_annual'
+  const advancedPerpetualMajor = payload.licenseModel === 'advanced_perpetual_major'
   const failures = contextChecks(payload, {
     profile,
     profileFingerprint,
@@ -478,15 +484,31 @@ export function evaluateCommercialAuthorization({
   const nowMs = now.getTime()
   if (payload.status === 'revoked') return { state: 'restricted', reason: 'license_revoked', licenseFingerprint: verifiedLicense.envelopeFingerprint }
   if (nowMs < iso(payload.notBefore, 'license.notBefore')) return { state: 'restricted', reason: 'license_not_yet_valid', licenseFingerprint: verifiedLicense.envelopeFingerprint }
-  const expiresAt = iso(payload.expiresAt, 'license.expiresAt')
-  const graceUntil = iso(payload.graceUntil, 'license.graceUntil')
-  if (nowMs > graceUntil) return { state: 'restricted', reason: 'license_grace_expired', licenseFingerprint: verifiedLicense.envelopeFingerprint }
-  if (!Array.isArray(payload.entitlements) || !payload.entitlements.includes(purpose)) {
-    return { state: 'restricted', reason: 'entitlement_missing', failures: [purpose], licenseFingerprint: verifiedLicense.envelopeFingerprint }
+  const expiresAt = advancedPerpetualMajor ? null : iso(payload.expiresAt, 'license.expiresAt')
+  const graceUntil = advancedPerpetualMajor ? null : basicAnnual ? expiresAt : iso(payload.graceUntil, 'license.graceUntil')
+  if (!basicAnnual && !advancedPerpetualMajor && nowMs > graceUntil) return { state: 'restricted', reason: 'license_grace_expired', licenseFingerprint: verifiedLicense.envelopeFingerprint }
+  const requiredEntitlements = basicAnnual || advancedPerpetualMajor ? [purpose, 'runtime', 'signing:create'] : [purpose]
+  const missingEntitlements = requiredEntitlements.filter((item) => !Array.isArray(payload.entitlements) || !payload.entitlements.includes(item))
+  if (missingEntitlements.length) {
+    return { state: 'restricted', reason: 'entitlement_missing', failures: missingEntitlements, licenseFingerprint: verifiedLicense.envelopeFingerprint }
+  }
+  if ((basicAnnual || advancedPerpetualMajor) && payload.productionInstanceLimit !== 1) {
+    return { state: 'restricted', reason: 'production_instance_limit_invalid', licenseFingerprint: verifiedLicense.envelopeFingerprint }
+  }
+  const updatesUntil = advancedPerpetualMajor ? iso(payload.updatesUntil, 'license.updatesUntil') : expiresAt
+  if (basicAnnual && nowMs > expiresAt) {
+    return {
+      state: 'community', reason: 'basic_authorization_expired', licenseId: payload.licenseId,
+      edition: payload.edition, licenseModel: payload.licenseModel, expiresAt: payload.expiresAt,
+      graceUntil: payload.expiresAt, leaseState: 'not_required', signingCreationEnabled: false,
+      productionInstanceLimit: payload.productionInstanceLimit, updateSupportActive: false,
+      licenseFingerprint: verifiedLicense.envelopeFingerprint, trustedKeyFingerprint: verifiedLicense.trustedKeyFingerprint,
+    }
   }
   const leasePath = path.join(loaded.activationDir, ACTIVATION_FILES.lease)
   const leaseEnvelope = existsSync(leasePath) ? readJson(leasePath) : null
-  const lease = payload.leaseRequired
+  const leaseRequired = profile.commercialAuthorization.leaseRequired || payload.leaseRequired || !verifiedLicense.artifactAuthorityCurrent
+  const lease = leaseRequired
     ? evaluateLease({
       leaseEnvelope,
       trustBundle,
@@ -497,20 +519,24 @@ export function evaluateCommercialAuthorization({
     })
     : { state: 'not_required', reason: 'lease_not_required' }
   let state = 'active'
-  let reason = 'license_active'
-  if (nowMs > expiresAt) {
+  let reason = advancedPerpetualMajor ? 'advanced_purchased_major_active' : 'license_active'
+  if (!advancedPerpetualMajor && nowMs > expiresAt) {
     state = 'grace'
     reason = 'license_expired_in_grace'
   }
-  if (payload.leaseRequired && lease.state !== 'active') {
+  if (leaseRequired && lease.state !== 'active') {
     const bootstrapUntil = payload.bootstrapUntil ? iso(payload.bootstrapUntil, 'license.bootstrapUntil') : 0
+    const offlineGraceSeconds = profile.commercialAuthorization.offlineGraceSeconds
+    const leaseGraceUntil = advancedPerpetualMajor && lease.state === 'expired'
+      ? iso(lease.payload.expiresAt, 'lease.expiresAt') + Math.max(0, Number.isFinite(offlineGraceSeconds) ? offlineGraceSeconds : 0) * 1000
+      : graceUntil
     if (lease.state === 'revoked') {
       state = 'restricted'
       reason = lease.reason
     } else if (nowMs <= bootstrapUntil) {
       state = 'bootstrap'
       reason = 'lease_bootstrap_window'
-    } else if (nowMs <= graceUntil && lease.state === 'expired') {
+    } else if (nowMs <= leaseGraceUntil && lease.state === 'expired') {
       state = 'grace'
       reason = 'lease_expired_in_grace'
     } else {
@@ -527,11 +553,32 @@ export function evaluateCommercialAuthorization({
     reason,
     licenseId: payload.licenseId,
     edition: payload.edition,
-    expiresAt: payload.expiresAt,
-    graceUntil: payload.graceUntil,
+    expiresAt: advancedPerpetualMajor ? null : payload.expiresAt,
+    graceUntil: advancedPerpetualMajor ? null : basicAnnual ? payload.expiresAt : payload.graceUntil,
     leaseState: lease.state,
     licenseFingerprint: verifiedLicense.envelopeFingerprint,
     trustedKeyFingerprint: verifiedLicense.trustedKeyFingerprint,
+    licenseModel: payload.licenseModel ?? 'legacy_signed',
+    purchasedMajorVersion: advancedPerpetualMajor ? payload.purchasedMajorVersion : null,
+    updatesUntil: advancedPerpetualMajor ? payload.updatesUntil : basicAnnual ? payload.expiresAt : null,
+    updateSupportActive: basicAnnual || advancedPerpetualMajor ? nowMs <= updatesUntil : null,
+    productionInstanceLimit: basicAnnual || advancedPerpetualMajor ? payload.productionInstanceLimit : null,
+    signingCreationEnabled: ['active', 'bootstrap', 'grace'].includes(state),
+  }
+}
+
+export function communityAuthorizationStatus() {
+  return {
+    status: 'not_required',
+    state: 'not_required',
+    reason: 'community_profile',
+    installProfile: 'community',
+    leaseState: 'not_required',
+    signingCreationEnabled: false,
+    platformBinding: {
+      status: 'not_required',
+      reason: 'community_profile',
+    },
   }
 }
 
@@ -647,13 +694,35 @@ export async function refreshCommercialLease({ activationDir, controlPlaneUrl })
       details: [{ status: response.status, reason: body?.reason || 'invalid_response' }],
     })
   }
-  verifySignedEnvelope({ envelope: body.lease, expectedSchema: LEASE_ENVELOPE_SCHEMA, trustBundle })
+  const verifiedLease = verifySignedEnvelope({ envelope: body.lease, expectedSchema: LEASE_ENVELOPE_SCHEMA, trustBundle })
+  const leasePayload = verifiedLease.payload
+  if (leasePayload.licenseId !== license.payload.licenseId
+      || leasePayload.licenseEnvelopeFingerprint !== license.envelopeFingerprint
+      || leasePayload.instanceId !== loaded.identity.instanceId
+      || leasePayload.instanceKeyFingerprint !== loaded.identity.publicKeyFingerprint) {
+    throw new YhtError('Commercial control plane returned a Lease for another License or instance', {
+      code: 'LEASE_BINDING_MISMATCH',
+    })
+  }
   const leasePath = path.join(loaded.activationDir, ACTIVATION_FILES.lease)
   const directoryStat = statSync(loaded.activationDir)
   atomicWrite(leasePath, canonicalJson(body.lease), 0o640)
   if (process.platform === 'linux') chownSync(leasePath, directoryStat.uid, directoryStat.gid)
   chmodSync(leasePath, 0o640)
-  return { status: 'pass', leasePath, leaseFingerprint: sha256Object(body.lease) }
+  return {
+    status: 'pass',
+    leasePath,
+    leaseFingerprint: sha256Object(body.lease),
+    platformBinding: {
+      status: leasePayload.status === 'active' ? 'bound' : 'restricted',
+      proof: 'control_plane_lease_refresh',
+      licenseId: leasePayload.licenseId,
+      instanceId: leasePayload.instanceId,
+      instanceKeyFingerprint: leasePayload.instanceKeyFingerprint,
+      leaseStatus: leasePayload.status,
+      leaseExpiresAt: leasePayload.expiresAt,
+    },
+  }
 }
 
 export function copyActivationFilesToRender({ activationDir, outputDir }) {

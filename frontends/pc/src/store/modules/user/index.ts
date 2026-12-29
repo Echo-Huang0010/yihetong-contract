@@ -87,11 +87,6 @@ const useUserStore = defineStore('user', {
     async login(loginForm: LoginData) {
       try {
         const res = await userLogin(loginForm);
-        if (!res.data.authentication) {
-          clearToken();
-          clearRole();
-          return res;
-        }
         this.roles = res.data.admin ? 'admin' : 'user';
         setRole(this.roles);
         setToken(res.data.token);

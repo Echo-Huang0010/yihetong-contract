@@ -302,6 +302,8 @@ function writeDatabaseBundles(repoRoot, databaseRoot) {
     return `${parts.join('\n')}\n`
   }
   ensureDir(databaseRoot)
+  copyRequired(path.join(repoRoot, 'deploy', 'sql', 'fresh-install-manifest.json'), path.join(databaseRoot, 'fresh-install-manifest.json'))
+  copyRequired(path.join(repoRoot, 'deploy', 'sql', 'upgrade-manifest.json'), path.join(databaseRoot, 'upgrade-manifest.json'))
   const ddlRoot = path.join(repoRoot, 'esign-api', 'esign-api', 'ddl')
   writeFileSync(
     path.join(databaseRoot, 'fresh-install.sql'),
@@ -371,15 +373,22 @@ function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sou
   copyRequired(path.join(repoRoot, 'deploy', 'ops', 'initialize-fresh-mysql8.sh'), path.join(root, 'deploy', 'initialize-fresh-mysql8.sh'))
   copyRequired(path.join(repoRoot, 'deploy', 'ops', 'install-document-conversion-deps.sh'), path.join(root, 'deploy', 'ops', 'install-document-conversion-deps.sh'))
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'INSTALL.md'), path.join(root, 'docs', 'INSTALL.md'))
+  copyRequired(path.join(repoRoot, 'docs', 'AI_MODEL_CONFIG.md'), path.join(root, 'docs', 'AI_MODEL_CONFIG.md'))
+  copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'COMMERCIAL_INSTALL.md'), path.join(root, 'docs', 'COMMERCIAL_INSTALL.md'))
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'PACKAGE_LAYOUT.md'), path.join(root, 'docs', 'PACKAGE_LAYOUT.md'))
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'CONFIGURATION_ORDER.md'), path.join(root, 'docs', 'CONFIGURATION_ORDER.md'))
   copyRequired(path.join(repoRoot, 'deploy', 'vnext', 'SMOKE_PATHS.json'), path.join(root, 'docs', 'SMOKE_PATHS.json'))
+  copyRequired(path.join(repoRoot, 'deploy', 'docs', '1页人话5分钟上线卡.md'), path.join(root, 'deploy', 'docs', '1页人话5分钟上线卡.md'))
+  copyRequired(path.join(repoRoot, 'deploy', 'docs', '1页人话5分钟上线卡.md'), path.join(root, '1页人话5分钟上线卡.md'))
+  copyRequired(path.join(repoRoot, 'deploy', 'AI_AUTO_INSTALL.json'), path.join(root, 'deploy', 'AI_AUTO_INSTALL.json'))
+  copyRequired(path.join(repoRoot, 'deploy', 'AI_AUTO_INSTALL.json'), path.join(root, 'AI_AUTO_INSTALL.json'))
   copyRequired(contractPluginPath, path.join(root, 'plugins', 'yihetong-contract.zip'))
   copyRequired(
     path.join(repoRoot, 'customer-delivery', 'docs', '一合通合同插件安装与验收.md'),
     path.join(root, 'docs', 'customer', '一合通合同插件安装与验收.md'),
   )
-  for (const extension of ['md', 'docx', 'pdf']) {
+  if (!community) copyRequired(path.join(repoRoot, 'customer-delivery', 'docs', '客户安装包使用说明.md'), path.join(root, '请先阅读.md'))
+  for (const extension of community ? ['md', 'docx', 'pdf'] : ['md', 'pdf']) {
     copyRequired(
       path.join(repoRoot, 'customer-delivery', 'docs', `系统部署手册.${extension}`),
       path.join(root, 'docs', 'customer', `系统部署手册.${extension}`),
@@ -393,8 +402,8 @@ function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sou
   copyRequired(path.join(repoRoot, 'agent-harness', 'cli_anything', 'yihetong', 'README.md'), path.join(root, 'agent-cli', 'README.md'))
   copyRequired(path.join(repoRoot, 'skills', 'cli-anything-yihetong', 'SKILL.md'), path.join(root, 'agent-cli', 'SKILL.md'))
   copyRequired(path.join(repoRoot, 'skills', 'yihetong-installer'), path.join(root, 'skills', 'yihetong-installer'))
-  const officialTrustBundle = community ? null : loadTrustBundle(officialTrustBundlePath)
-  if (!community) copyRequired(officialTrustBundlePath, path.join(root, ...OFFICIAL_TRUST_BUNDLE_RELATIVE.split('/')))
+  const officialTrustBundle = !community && officialTrustBundlePath ? loadTrustBundle(officialTrustBundlePath) : null
+  if (officialTrustBundle) copyRequired(officialTrustBundlePath, path.join(root, ...OFFICIAL_TRUST_BUNDLE_RELATIVE.split('/')))
   websiteLauncher(path.join(root, 'payload', 'website'))
   writeDatabaseBundles(repoRoot, path.join(root, 'database'))
   writeFileSync(path.join(root, 'yhtctl'), launcherText(), 'utf8')
@@ -411,8 +420,12 @@ function assembleInstaller({ repoRoot, buildOutputRoot, outputRoot, version, sou
     formalSigning: community ? 'disabled' : 'external_authorization_required',
     licenseRequired: !community,
     leaseRequired: !community,
+    installationRequiresLicense: false,
+    configurationWorkspaceSupported: true,
+    businessActivation: community ? 'not_available' : 'separate_backend_authorization',
+    trustProvisioning: officialTrustBundle ? 'included' : community ? 'not_required' : 'service_activation_required',
     status: community ? 'release' : 'candidate',
-    ...(community ? {} : { officialTrustBundleFingerprint: sha256Object(officialTrustBundle) }),
+    ...(officialTrustBundle ? { officialTrustBundleFingerprint: sha256Object(officialTrustBundle) } : {}),
   }), 'utf8')
   const genericDependencies = mergePackages(
     lockPackages(repoRoot, ['tools/yhtctl/package-lock.json', 'website/package-lock.json'], `${packageKind} build/runtime dependency`),
@@ -539,7 +552,6 @@ async function main() {
   const edition = String(options.edition || 'commercial')
   if (!['community', 'commercial'].includes(edition)) throw new YhtError('--edition must be community or commercial', { code: 'EDITION_INVALID' })
   const officialTrustBundlePath = options['official-trust-bundle'] ? path.resolve(String(options['official-trust-bundle'])) : null
-  if (edition === 'commercial' && !officialTrustBundlePath) throw new YhtError('Commercial packaging requires --official-trust-bundle', { code: 'OPTION_REQUIRED' })
   if (edition === 'community' && officialTrustBundlePath) throw new YhtError('Community packaging must not receive or embed a commercial trust bundle', { code: 'COMMUNITY_TRUST_INPUT_FORBIDDEN' })
   if (edition === 'community' && options['profile-root']) throw new YhtError('Community release packaging must not embed a customer profile', { code: 'COMMUNITY_PROFILE_INPUT_FORBIDDEN' })
   const wizardDistPath = options['wizard-dist']

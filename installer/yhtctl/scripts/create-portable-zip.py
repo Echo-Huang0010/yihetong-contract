@@ -46,7 +46,8 @@ def create_archive(source: Path, output: Path) -> dict[str, object]:
     if output == source or source in output.parents:
         raise ValueError("Output ZIP must be outside the source directory")
 
-    entries = sorted(source.rglob("*"), key=lambda item: item.relative_to(source).as_posix())
+    traversal_root = Path(readable_path(source))
+    entries = sorted(traversal_root.rglob("*"), key=lambda item: item.relative_to(traversal_root).as_posix())
     for entry in entries:
         if entry.is_symlink():
             raise ValueError(f"Symbolic links are not allowed in release ZIPs: {entry}")
@@ -57,7 +58,7 @@ def create_archive(source: Path, output: Path) -> dict[str, object]:
     try:
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
             for entry in entries:
-                relative = entry.relative_to(source).as_posix()
+                relative = entry.relative_to(traversal_root).as_posix()
                 if entry.is_dir():
                     archive.writestr(zip_info(relative, stat.S_IFDIR | 0o755, directory=True), b"")
                     continue
@@ -78,7 +79,7 @@ def create_archive(source: Path, output: Path) -> dict[str, object]:
         for entry in entries:
             if not entry.is_file():
                 continue
-            relative = entry.relative_to(source).as_posix()
+            relative = entry.relative_to(traversal_root).as_posix()
             if not is_executable(relative):
                 continue
             mode = (archive.getinfo(relative).external_attr >> 16) & 0o777
@@ -86,7 +87,9 @@ def create_archive(source: Path, output: Path) -> dict[str, object]:
                 raise ValueError(f"Executable mode mismatch for {relative}: {oct(mode)}")
             executable_entries.append(relative)
         expected = {
-            f"{entry.relative_to(source).as_posix()}/" if entry.is_dir() else entry.relative_to(source).as_posix()
+            f"{entry.relative_to(traversal_root).as_posix()}/"
+            if entry.is_dir()
+            else entry.relative_to(traversal_root).as_posix()
             for entry in entries
         }
         if names != expected:

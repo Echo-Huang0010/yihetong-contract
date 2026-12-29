@@ -2,11 +2,13 @@
   "name": "@yihetong/yhtctl",
   "version": "2.2.2",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "bin": {
     "yht": "bin/yht.mjs",
     "yhtctl": "bin/yhtctl.mjs",
-    "yht-contract-mcp": "mcp/server.mjs"
+    "yht-contract-mcp": "mcp/server.mjs",
+    "yht-mcp-gateway": "bin/yht-mcp-gateway.mjs"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",

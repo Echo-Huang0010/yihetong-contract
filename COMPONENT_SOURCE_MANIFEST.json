@@ -1,40 +1,40 @@
 {
   "schema": "contract-pro-public-component-source-manifest-v4",
-  "generated_at": "2026-09-22T00:00:00+08:00",
+  "generated_at": "2026-12-30T02:25:00+08:00",
   "product": "Contract.Pro",
-  "product_version": "2.0.1-r7-installer-20260922",
+  "product_version": "2.1.0",
   "legacy_source_snapshot_base_commit": "81485c9bf2bb62e852355951e06dace33d4726c4",
-  "installer_source_commit": "12bba4ee65ceeabfd92d3c833a49a5db2ea4fbb7",
+  "installer_source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595",
   "components": [
     {
       "id": "mini-h5",
       "public_path": ".",
       "delivery": "sanitized_source",
-      "source_commit": "a4e37ac57f1213e2e137d5dc2b3d814064b6deb2"
+      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
     },
     {
       "id": "pc-user",
       "public_path": "frontends/pc",
       "delivery": "sanitized_source",
-      "source_commit": "81485c9bf2bb62e852355951e06dace33d4726c4"
+      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
     },
     {
       "id": "official-website",
       "public_path": "frontends/website",
       "delivery": "sanitized_source",
-      "source_commit": "81485c9bf2bb62e852355951e06dace33d4726c4"
+      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
     },
     {
       "id": "installer-cli-skill-mcp",
       "public_path": "installer",
       "delivery": "source_and_release_artifact",
-      "source_commit": "12bba4ee65ceeabfd92d3c833a49a5db2ea4fbb7"
+      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
     },
     {
       "id": "contract-plugin-2.2.2",
       "public_path": "contract-plugin",
       "delivery": "source_and_release_artifact",
-      "source_commit": "12bba4ee65ceeabfd92d3c833a49a5db2ea4fbb7"
+      "source_commit": "a4890cc0e3e1013f06ff58c648931fdaf2cb1595"
     }
   ],
   "vendored_components": [
@@ -126,16 +126,16 @@
   ],
   "download_artifacts": [
     {
-      "id": "community-installer-2.0.1-r7-installer-20260922",
-      "url": "https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip",
-      "bytes": 400644368,
-      "sha256": "8a230a5dfeb7bc4349e1466d0c698344cd443fd53175c2247c000b8c7d70fe64"
+      "id": "community-installer-2.1.0",
+      "url": "https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip",
+      "bytes": 395455958,
+      "sha256": "671628e84276b22e474a1e8d000a70f510ec7be530f74e7bd66037e20289921a"
     },
     {
       "id": "contract-plugin-2.2.2",
-      "url": "https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-contract.zip",
-      "bytes": 2146431,
-      "sha256": "ceeab09c0777e46b22fdf58a8c974f371c41fe26c4a50c69c0977003716cadd9"
+      "url": "https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-contract.zip",
+      "bytes": 2169776,
+      "sha256": "86fb56f7695c1ba07866d9f4ca7b0b5b5f6079523a64981f263c180a5606c782"
     }
   ],
   "source_exclusions": [

@@ -1,8 +1,8 @@
 {
   "schema": "contract-pro-public-file-manifest-v5",
-  "generated_at": "2026-09-22T00:00:00+08:00",
+  "generated_at": "2026-12-30T02:25:00+08:00",
   "product": "Contract.Pro",
-  "version": "2.0.1-r7-installer-20260922",
+  "version": "2.1.0",
   "source_commit": "a4e37ac57f1213e2e137d5dc2b3d814064b6deb2",
   "files": [
     {

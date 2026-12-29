@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import path from 'node:path'
 import process from 'node:process'
 import { spawnSync } from 'node:child_process'
-import { canonicalJson, cliRoot, parseArgs, repoRoot, YhtError } from '../lib/common.mjs'
+import { canonicalJson, parseArgs, repoRoot, YhtError } from '../lib/common.mjs'
 import { CONTRACT_PLUGIN_VERSION } from '../lib/contract-version.mjs'
 
 function required(options, name) {
@@ -77,7 +77,7 @@ function fileEntries(root, relative = '') {
 }
 
 function zip(python, source, output) {
-  const writer = path.join(cliRoot, 'scripts', 'create-portable-zip.py')
+  const writer = path.join(repoRoot, 'tools', 'yhtctl', 'scripts', 'create-portable-zip.py')
   const run = spawnSync(python, [writer, '--source', source, '--output', output], { encoding: 'utf8' })
   if (run.status !== 0) {
     throw new YhtError('Portable ZIP creation failed', {
@@ -91,9 +91,10 @@ function zip(python, source, output) {
 function main() {
   const { options } = parseArgs(process.argv.slice(2))
   const outputRoot = required(options, 'out')
+  const skipZip = Boolean(options['skip-zip'] || options.skipZip)
   const python = String(options.python || process.env.YHT_PYTHON || 'python')
   const packageRoot = path.join(outputRoot, 'yihetong-contract')
-  const sourceRuntime = cliRoot
+  const sourceRuntime = path.join(repoRoot, 'tools', 'yhtctl')
   const runtime = path.join(packageRoot, 'runtime')
   if (!existsSync(path.join(sourceRuntime, 'node_modules', '@modelcontextprotocol', 'server'))) {
     throw new YhtError('Install locked yhtctl dependencies before assembly', { code: 'DEPENDENCIES_REQUIRED' })
@@ -104,11 +105,13 @@ function main() {
   for (const relative of [
     'lib/common.mjs',
     'lib/contract-version.mjs',
+    'lib/mcp-baseline.mjs',
+    'lib/ai-gateway-client.mjs',
+    'lib/contract-connection-profile.mjs',
+    'mcp/stdio-bridge.mjs',
+    'mcp/server.mjs',
     'lib/contract-client.mjs',
     'lib/contract-cli.mjs',
-    'lib/contract-connection-profile.mjs',
-    'mcp/server.mjs',
-    'mcp/secure-interaction.mjs',
     'bin/yht.mjs',
   ]) copyFile(path.join(sourceRuntime, relative), path.join(runtime, relative))
   copyFile(path.join(sourceRuntime, 'bin', 'yht.mjs'), path.join(runtime, 'bin', 'yhtctl.mjs'))
@@ -122,19 +125,12 @@ function main() {
     engines: { node: '>=20.0.0' },
   }))
 
-  const skillSourceRoot = path.join(repoRoot, 'contract-plugin', 'skills')
-  const skillSource = path.join(skillSourceRoot, 'yihetong-contract')
+  const skillSource = path.join(repoRoot, 'skills', 'yihetong-contract')
   const skillDestination = path.join(packageRoot, 'skills', 'yihetong-contract')
   copyDirectory(skillSource, skillDestination)
-  copyDirectory(path.join(skillSourceRoot, 'yihetong-contract-review'), path.join(packageRoot, 'skills', 'yihetong-contract-review'))
-  for (const skillName of ['yihetong-contract', 'yihetong-contract-review']) {
-    const publicProjection = readFileSync(path.join(repoRoot, '.agents', 'skills', skillName, 'SKILL.md'), 'utf8')
-    const packageProjection = publicProjection.replace('../../../contract-plugin/skills/', '../../../skills/')
-    if (packageProjection === publicProjection) throw new YhtError(`Public host projection was not adapted for package layout: ${skillName}`, { code: 'HOST_PROJECTION_INVALID' })
-    const projectionDestination = path.join(packageRoot, '.agents', 'skills', skillName, 'SKILL.md')
-    mkdirSync(path.dirname(projectionDestination), { recursive: true })
-    writeFileSync(projectionDestination, packageProjection, 'utf8')
-  }
+  copyDirectory(path.join(repoRoot, 'skills', 'yihetong-contract-review'), path.join(packageRoot, 'skills', 'yihetong-contract-review'))
+  copyDirectory(path.join(repoRoot, '.agents', 'skills', 'yihetong-contract'), path.join(packageRoot, '.agents', 'skills', 'yihetong-contract'))
+  copyDirectory(path.join(repoRoot, '.agents', 'skills', 'yihetong-contract-review'), path.join(packageRoot, '.agents', 'skills', 'yihetong-contract-review'))
   copyFile(path.join(sourceRuntime, 'workbuddy', 'QUICK_START.md'), path.join(packageRoot, 'README.md'))
   copyFile(path.join(sourceRuntime, 'workbuddy', 'SUPPORT_MATRIX.md'), path.join(packageRoot, 'SUPPORT_MATRIX.md'))
   copyFile(path.join(sourceRuntime, 'workbuddy', 'WORKBUDDY_UAT.md'), path.join(packageRoot, 'WORKBUDDY_UAT.md'))
@@ -142,10 +138,28 @@ function main() {
   copyFile(path.join(sourceRuntime, 'workbuddy', 'yht.cmd'), path.join(packageRoot, 'bin', 'yht.cmd'))
   copyFile(path.join(sourceRuntime, 'workbuddy', 'yhtctl.cmd'), path.join(packageRoot, 'bin', 'yhtctl.cmd'))
 
+  writeFileSync(path.join(packageRoot, 'remote-mcp.example.json'), canonicalJson({
+    mcpBaseline: 'yht-mcp-baseline/v1',
+    gatewayTransport: 'streamable-http',
+    auth: {
+      mode: 'oauth2',
+      pkce: 'S256',
+      protectedResourceMetadata: 'https://esign.yi-types.com/.well-known/oauth-protected-resource',
+      authorizationServerMetadata: 'https://esign.yi-types.com/.well-known/oauth-authorization-server',
+    },
+    mcpServers: {
+      'yihetong-contract': {
+        type: 'http',
+        transport: 'streamable-http',
+        url: 'https://esign.yi-types.com/mcp',
+      },
+    },
+  }))
+
   const pluginManifest = {
     name: 'yihetong-contract',
     version: CONTRACT_PLUGIN_VERSION,
-    description: 'AI-managed ordinary-user electronic contract workflow for Yihetong.',
+    description: 'AI-managed ordinary-user electronic contract workflow for Yihetong (yht-mcp-baseline/v1).',
     author: { name: 'Yihetong' },
     homepage: 'https://esign.yi-types.com',
     keywords: ['yihetong', 'contract', 'esign', 'mcp', 'skill'],
@@ -207,7 +221,7 @@ function main() {
     interface: {
       displayName: '一合通电子合同',
       shortDescription: '让 AI 办理普通用户电子合同流程',
-      longDescription: 'AI 自动检查环境、登录状态、主体、额度和合同状态；人只提供必要信息、审阅正文、确认发起并本人签署。',
+      longDescription: '基于 yht-mcp-baseline/v1 统一网关基线，AI 自动检查连接、授权、主体、三闸门与合同状态；人只完成 OAuth/网页绑定、审阅正文、托管页确认发起并本人签署。',
       developerName: 'Yihetong',
       category: 'Productivity',
       capabilities: ['Interactive', 'Write'],
@@ -233,11 +247,15 @@ function main() {
   const files = fileEntries(packageRoot)
   const manifest = {
     schemaVersion: 'yht-contract-ai-plugin/v1',
+    mcpBaseline: 'yht-mcp-baseline/v1',
+    gatewayTransport: 'streamable-http',
+    stdioBridge: true,
     package: 'yihetong-contract',
     version: CONTRACT_PLUGIN_VERSION,
-    runtime: { node: '>=20.0.0', transport: 'stdio' },
+    runtime: { node: '>=20.0.0', transport: 'stdio', upstreamTransport: 'streamable-http' },
     publicCommands: ['yht', 'yhtctl'],
     mcpServer: 'yihetong-contract',
+    remoteMcpExample: 'remote-mcp.example.json',
     skills: ['yihetong-contract', 'yihetong-contract-review'],
     licenseNotice: 'LICENSES.md',
     supportMatrix: 'SUPPORT_MATRIX.md',
@@ -246,8 +264,8 @@ function main() {
   }
   manifest.packageFingerprint = createHash('sha256').update(canonicalJson(files)).digest('hex')
   writeFileSync(path.join(packageRoot, 'MANIFEST.json'), canonicalJson(manifest))
-  const packageZip = `${packageRoot}.zip`
-  const packageZipResult = zip(python, packageRoot, packageZip)
+  const packageZip = skipZip ? null : `${packageRoot}.zip`
+  const packageZipResult = skipZip ? null : zip(python, packageRoot, packageZip)
   process.stdout.write(canonicalJson({
     status: 'pass',
     packageRoot,

@@ -332,10 +332,11 @@
             >
               <a-date-picker
                 v-model="formData.endTime"
+                :disabled-date="disabledEndDate"
                 style="width: 100%"
                 show-time
                 format="YYYY-MM-DD HH:mm:ss"
-                placeholder="请选择签署截止日期"
+                placeholder="请选择签署截止日期（最长89天内）"
               />
             </a-form-item>
           </div>
@@ -760,6 +761,18 @@
       console.log('组件挂载完成');
     },
     methods: {
+      // 限制签署截止日期不超过 e签宝 90 天毫秒硬上限（取今日起至89天内）
+      disabledEndDate(current) {
+        if (!current) return false;
+        const picked = new Date(current);
+        const start = new Date();
+        start.setHours(0, 0, 0, 0);
+        const maxDate = new Date(start);
+        maxDate.setDate(start.getDate() + 89);
+        maxDate.setHours(23, 59, 59, 999);
+        return picked < start || picked > maxDate;
+      },
+
       // 格式化日期
       formatDate(date) {
         const year = date.getFullYear();

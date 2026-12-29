@@ -6,6 +6,12 @@ import { readJson, repoRoot, resolveInside, sha256, sha256Object } from './commo
 const productionPlaceholderPattern = /(production[-_]?required|example\.invalid|00000000-0000-4000-8000-000000000001)/i
 const digestPattern = /^[a-f0-9]{64}$/
 const officialAssetSourceRoots = ['website/public/', 'esign-mini/static/']
+const officialAssetSchemas = new Set(['yihetong-official-assets-manifest-v1', 'yihetong-official-assets-manifest-v2'])
+const onlineAuthoritySourceRoots = [
+  'deploy/customer-profile/profiles/yihetong-official/assets/',
+  'customer-delivery/public-assets/objects/',
+  'esign-pc-admin/src/assets/images/',
+]
 
 function finding(category, pathName, code) {
   return { category, path: pathName, code }
@@ -201,8 +207,10 @@ function targetSnapshotCheck(profile, snapshot) {
 export function verifyAssetManifest({ manifestPath, profileRoot, sourceRoot = repoRoot }) {
   const manifest = readJson(manifestPath)
   const findings = []
-  if (manifest.schema !== 'yihetong-official-assets-manifest-v1' || !Array.isArray(manifest.assets)) {
+  if (!officialAssetSchemas.has(manifest.schema) || !Array.isArray(manifest.assets) || manifest.assets.length === 0
+      || manifest.assets.some((asset) => !asset || typeof asset !== 'object' || Array.isArray(asset))) {
     findings.push(finding('production_missing', '/assetManifest', 'ASSET_MANIFEST_CONTRACT_INVALID'))
+    return { status: 'blocked', manifestFingerprint: sha256Object(manifest), fileSetFingerprint: sha256Object([]), assetCount: 0, findings }
   }
   for (const [index, asset] of (manifest.assets || []).entries()) {
     const pointer = `/assetManifest/assets/${index}`
@@ -223,6 +231,36 @@ export function verifyAssetManifest({ manifestPath, profileRoot, sourceRoot = re
       if (sha256(sourceBytes) !== asset.sha256) findings.push(finding('production_missing', `${pointer}/source`, 'SOURCE_ASSET_HASH_MISMATCH'))
     } catch {
       findings.push(finding('production_missing', pointer, 'ASSET_FILE_MISSING_OR_UNSAFE'))
+    }
+  }
+  // v2 adds provenance for already-hosted assets. Verify its local authority
+  // bytes without claiming the remote URL has been fetched or redeployed.
+  if (manifest.schema === 'yihetong-official-assets-manifest-v2') {
+    if (!Array.isArray(manifest.onlineAuthorityAssets)) {
+      findings.push(finding('production_missing', '/assetManifest/onlineAuthorityAssets', 'ASSET_MANIFEST_CONTRACT_INVALID'))
+    } else for (const [index, asset] of manifest.onlineAuthorityAssets.entries()) {
+      const pointer = `/assetManifest/onlineAuthorityAssets/${index}`
+      if (asset?.state === 'preserve-existing' && !asset.source && !asset.url && !asset.sha256 && asset.bytes === undefined) continue
+      if (!asset || typeof asset.source !== 'string' || typeof asset.url !== 'string'
+          || !Number.isSafeInteger(asset.bytes) || asset.bytes < 1 || !digestPattern.test(asset.sha256 || '')) {
+        findings.push(finding('production_missing', pointer, 'ASSET_MANIFEST_CONTRACT_INVALID'))
+        continue
+      }
+      const sourcePrefix = onlineAuthoritySourceRoots.find((prefix) => asset.source.startsWith(prefix))
+      if (!sourcePrefix) {
+        findings.push(finding('production_missing', pointer, 'ASSET_SOURCE_NOT_CANONICAL'))
+        continue
+      }
+      try {
+        const url = new URL(asset.url)
+        if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new Error('unsafe_url')
+        const sourcePath = resolveInside(path.join(sourceRoot, sourcePrefix.slice(0, -1)), asset.source.slice(sourcePrefix.length), `${pointer}/source`)
+        const bytes = readFileSync(sourcePath)
+        if (bytes.length !== asset.bytes) findings.push(finding('production_missing', `${pointer}/bytes`, 'ASSET_BYTES_MISMATCH'))
+        if (sha256(bytes) !== asset.sha256) findings.push(finding('production_missing', `${pointer}/source`, 'SOURCE_ASSET_HASH_MISMATCH'))
+      } catch {
+        findings.push(finding('production_missing', pointer, 'ASSET_FILE_MISSING_OR_UNSAFE'))
+      }
     }
   }
   const fileSet = (manifest.assets || []).map(({ path: assetPath, bytes, sha256: digest }) => ({ path: assetPath, bytes, sha256: digest }))

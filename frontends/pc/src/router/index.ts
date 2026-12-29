@@ -15,8 +15,15 @@ import createRouteGuard from './guard';
 
 NProgress.configure({ showSpinner: false }); // NProgress Configuration
 
+const runtimeRouterBase =
+  typeof window !== 'undefined' &&
+  window.location &&
+  /^\/pc(\/|$)/.test(window.location.pathname)
+    ? '/pc/'
+    : '/';
+
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(runtimeRouterBase),
   routes: [
     {
       path: '/',

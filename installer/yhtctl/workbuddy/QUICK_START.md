@@ -1,50 +1,42 @@
-# 一合通 AI 合同插件
+# 一合通 AI 合同插件（`yht-mcp-baseline/v1`）
 
-把这个 ZIP 交给 WorkBuddy/CodeBuddy、Codex、Claude Code 或 ZCode，告诉 Agent：“安装并检查一合通合同插件。”Agent 负责检查 Node、发现两个 Skill、启动 MCP 和诊断错误；人不需要运行命令或编辑 JSON。
+本插件遵循一合通唯一外部业务 MCP 基线 `yht-mcp-baseline/v1`（服务端 `yihetong-mcp-gateway` Streamable HTTP `https://<domain>/mcp`）。插件内置的 `runtime/mcp/server.mjs` 已统一为轻量 `stdio-bridge` 转发壳，不再依赖桌面回环弹窗；同时附带只读配置示例 `remote-mcp.example.json`，供原生支持 Streamable HTTP 的宿主直连。
+
+把本包解压后的 `yihetong-contract` 文件夹交给 WorkBuddy/CodeBuddy、Codex、Claude Code 或 ZCode，告诉 Agent：“安装并检查一合通合同插件。”人不需要手写 JSON 或运行命令行。
 
 ## 安装
 
-1. 解压 ZIP，并把解压后的 `yihetong-contract` 文件夹交给 Agent。
-2. Agent 自动识别当前宿主并加载对应清单。人只处理宿主弹出的插件/MCP 信任确认。
-3. WorkBuddy 没有可自动调用的安装入口时，按 [WORKBUDDY_UAT.md](WORKBUDDY_UAT.md) 本地导入并验收。
-4. 对 Agent 说：“检查一合通合同插件是否可用。”成功标志是 `setup_status` 返回已就绪；这不代表已经登录或发起合同。
+1. 解压 `yihetong-contract.zip`，将解压后的 `yihetong-contract` 文件夹交给 Agent（或按宿主本地导入插件目录）。
+2. Agent 自动识别宿主并加载对应清单（`.codebuddy-plugin` / `.claude-plugin` / `.codex-plugin` / `.zcode-plugin` / `.mcp.json`）。人只处理宿主弹出的插件/MCP 信任确认。
+3. WorkBuddy 若需人工导入验证，按 [WORKBUDDY_UAT.md](WORKBUDDY_UAT.md) 操作。
+4. 对 Agent 说：“检查一合通合同插件是否可用。”成功标志是 `setup_status` 返回 `ready=true` 且 `baselineVersion=yht-mcp-baseline/v1`；这仅代表连接基线就绪，不代表已授权或已发起合同。
 
 ## 发起合同
 
 1. 直接说：“帮我发起一份合同。”
-2. Agent 让人选择密码或短信登录，并打开本机安全页。手机号、密码、安全校验答案和验证码只能在该页面输入。
-3. 密码登录页会说明：账号从未修改初始密码时可使用手机号后六位。只有实际检测到默认密码后，Agent 才提示风险并让人选择继续使用、在本机安全页修改或打开平台修改；选择继续不会阻断合同流程。
-4. Agent 检查实名状态并列出个人/企业主体。未认证时可以现在认证、先准备和审查合同稍后认证，或改选已认证主体；最终发起确实需要认证时再处理。
-5. 人选择真实合同文件或模板，并在本机安全页填写签署方和模板字段。
-6. Agent 创建完整草稿并打开真实正文。只有这时才会问：“是否先审查合同风险并提炼要点？”选择审查时由当前 Agent 分析；也可以明确跳过。
-7. 人核对正文和脱敏预览，明确回复“确认发起”后才会创建合同。
-8. 发起后需要本人签署时，Agent 打开当前用户的真实签署入口；签署始终由本人完成。
+2. Agent 调用 `context_bootstrap`。若未授权（`AUTH_REQUIRED`），宿主引导通过 OAuth 2.1 + PKCE (`S256`) 浏览器页面完成登录授权（或在 S2S 宿主下打开一次性 HTTPS 绑定页）；严禁在聊天中发送手机号原文、密码、验证码或 Token。
+3. Agent 展示脱敏账号、实名状态、个人/企业主体列表以及三项独立就绪闸门（产品授权、签署应用就绪度、当前主体合同份数）。人明确选择本次签署主体（`personal` 或 `company:<id>`），请求级隔离不串主体。
+4. 人选择合同文件（经 `file_ingest` 获取隔离 `fileToken`）或合同模板（`template_list` / `template_get`），配合常用签署人 `signer_contacts_list` 与企业印章 `company_seal_list`，通过 `draft_upsert` 维护草稿。
+5. 原文可读后，Agent 必问：“是否先审查合同风险并提炼要点？”人选择审查时由当前 Agent 分析，并通过 `draft_upsert({ draftId, reviewDecision: "reviewed" | "skipped" })` 记录。
+6. Agent 调用 `draft_prepare` 生成确定性 `previewHash` 与托管 HTTPS 核对链接 `/ai-confirm/:token`。人在托管确认页核对要素并点击“确认执行”后，Agent 才携带 `confirmationToken`、`previewHash` 与 `idempotencyKey` 调用 `contract_commit`。
+7. 若模板配置了内部审批，系统自动分流至内部审批并通过 `approval_list` / `approval_continue` 推进；正式合同发起后，人需要本人签署时通过 `contract_signing_link` 打开白名单签署入口，签署始终由本人完成。
 
-## 查询和下载
+## 查询、催签、撤回与归档下载
 
-直接说“查看我的合同状态”或“下载已完成的合同”。只有已完成合同可以下载；完整下载地址不会出现在聊天里。
+- 查询列表与实时状态：`contract_list`、`contract_status(sync=true)`。
+- 催签与撤回：`contract_urge`、`contract_revoke` 均须先经过托管 HTTPS 核对页 `/ai-confirm/:token`（或企业审批卡）明确批准。
+- 归档下载：已完成合同通过 `contract_archive_fetch` 签发 5 分钟一次性归档下载链接（`/ai-gw/v1/files/:downloadToken`）与 SHA-256，下载一次即失效，不暴露原始存储 URL。
 
 ## 失败怎么办
 
-- 登录页没有打开：让 Agent 检查默认浏览器和 `127.0.0.1`，不要在聊天中发送秘密。
-- 短信未收到：让 Agent报告“接口受理”和“实际送达”两个事实，不要连续重发。
-- 本机直接改密不可用：选择继续使用或让 Agent 打开一合通平台修改，不影响合同准备。
-- 额度或签署服务不可用：停止发起，不用其他额度冒充。
-- 发起结果不确定：只查询业务号或合同状态，不重新发起。
+- `AUTH_REQUIRED`：按 `oauthDiscoveryUrl` 完成 OAuth 2.1 + PKCE 浏览器授权（或检查受保护令牌），不要在聊天中粘贴密码或验证码。
+- `CONNECTION_PROFILE_REQUIRED`：私有模式未配置客户 HTTPS `apiBaseUrl` / `mcpUrl` 或非秘密 Profile，请交付方补齐配置后重启 MCP。
+- `PREVIEW_HASH_MISMATCH` / `CONFIRMATION_REQUIRED`：草稿已变更或尚未确认，重新执行 `draft_prepare` 并在新托管确认页确认后再提交。
+- 额度或签署应用异常：产品授权或签署应用问题联系管理员前往开放智能平台处理；仅当前主体合同份数为 0 时通过 `auth_handoff_link({ purpose: "quota_recovery" })` 补充额度，补充后重查 `context_bootstrap`。
+- `WRITE_OUTCOME_UNKNOWN`：停止写入，仅通过 `contract_list` / `approval_list` 只读对账，绝不自动重试。
 
 真实支持范围见 [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md)。
 
-## AI 必须自己做什么
-
-- 自动发现 Skill 和 MCP；不让用户改 JSON、填 MCP 命令或执行 PowerShell。
-- 默认使用固定官方一合通 `https://esign.yi-types.com`，状态写入宿主提供的插件数据目录。
-- 登录失效时调用 `auth_login_begin({method:"sms"|"password"})` 打开本机安全页，并用 `auth_login_status` 检查结果；仅在默认密码实际命中后调用 `auth_password_options` 提供三种选择，不得阻断合同流程。
-- 登录后调用 `identity_status`；未认证时提供现在认证、延后认证或改选主体，只有人选择现在认证时才调用安全认证工具，官方 H5 由本人完成。
-- 只有私有部署才要求用户提供不含秘密的连接 Profile 文件，由 AI 完成导入和重启。
-- 发起前重新选择主体、查额度，通过安全页收集文件/签署方/字段，完成草稿并打开真实正文，然后才询问 Agent 审查或明确跳过，展示脱敏预览并等待人的明确确认。
-- 人要求本人签署时调用 `contract_signing_open`；只有普通合同详情返回当前用户签署入口时才打开。
-- 不代签、不生成签署二维码、不在结果中泄露 Token、密码、完整手机号、正文或签署 URL。
-
 ## 最小宿主验证
 
-插件启用后，AI 调用 `setup_status` 应看到：`mode=official`、`login.defaultMethod=sms`、`manualShellRequired=false`、`manualJsonRequired=false`。随后按短信登录和实名认证工具推进。看到结构化响应只能证明插件和接口调用链可运行，不等于真实合同已发起或已签署。
+插件启用后，AI 调用 `setup_status` 应看到：`baselineVersion=yht-mcp-baseline/v1`、`mode=official`、`gatewayUrl=https://esign.yi-types.com/mcp`、`toolCount=20`、`manualShellRequired=false`、`manualJsonRequired=false`。结构化响应只证明插件与桥接链路可运行，不等于真实合同已发起或已签署。

@@ -48,8 +48,8 @@
 | **开放智能平台** | [https://smart.yi-types.com/](https://smart.yi-types.com/) | 商业授权开通、正式签署服务、应用密钥与消耗对账 |
 | **在线体验（客户门户 / H5）** | [客户官网演示](https://esign.yi-types.com/) · [PC 用户端](https://esign-pc-admin.yi-types.com/) · [手机 H5](https://esign.yi-types.com/h5/) | 直接体验合同创建、发起、实名、签署与归档流程 |
 | **运营管理后台演示** | [打开管理后台](https://esign-manage-admin.yi-types.com/demo/manage/) | 隔离演示数据，账号 `18888888888`，密码 `123456` |
-| **下载社区安装包** | [下载 2.0.1-r7 统一安装包（382 MB）](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip) | Windows 图形向导 + Ubuntu 一键脚本，开源免费体验 |
-| **安装与开发文档** | [安装说明](docs/INSTALLATION.md) · [快速上手](docs/QUICKSTART.md) · [文档中心](https://smart.yi-types.com/docs.html) | 34 篇部署指南、配置手册与开放接口文档 |
+| **下载社区安装包** | [下载 v2.1.0 统一安装包（377 MB）](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip) | Windows 图形向导 + Ubuntu 一键脚本，开源免费体验 |
+| **安装与开发文档** | [安装说明](docs/INSTALLATION.md) · [AI 模型配置](docs/AI_MODEL_CONFIG.md) · [快速上手](docs/QUICKSTART.md) · [文档中心](https://smart.yi-types.com/docs.html) | 34 篇部署指南、配置手册与开放接口文档 |
 | **开源代码仓库** | [GitHub 主仓](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee 国内镜像](https://gitee.com/yi-lian-shu-ju/Contract.Pro) | 4 套前端源码（AGPL-3.0-only）、部署脚本与版本记录 |
 
 > 体验环境仅用于查看功能流程，不承诺永久保存测试数据，请勿上传真实证件、正式商业合同、公章或私钥。
@@ -390,18 +390,18 @@ https://sign.your-company.com
 
 | 交付物 | 下载地址 | 大小 / SHA-256 |
 | --- | --- | --- |
-| **统一社区安装包（Windows + Linux）** | [下载 yihetong-community-installer-2.0.1-r7-installer-20260922.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip) | `400,644,368` 字节<br/>`8a230a5dfeb7bc4349e1466d0c698344cd443fd53175c2247c000b8c7d70fe64` |
-| **合同插件包 2.2.2（CLI / Skill / MCP）** | [下载 yihetong-contract.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-contract.zip) | `2,146,431` 字节<br/>`ceeab09c0777e46b22fdf58a8c974f371c41fe26c4a50c69c0977003716cadd9` |
-| **SHA-256 校验清单** | [PACKAGE_SHA256SUMS.txt](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/PACKAGE_SHA256SUMS.txt) | 完整安装与回退指引见 [docs/INSTALLATION.md](docs/INSTALLATION.md) · [docs/CONTRACT_PLUGIN.md](docs/CONTRACT_PLUGIN.md) |
+| **统一社区安装包（Windows + Linux）** | [下载 yihetong-community-installer-2.1.0.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip) | `395,455,958` 字节<br/>`671628e84276b22e474a1e8d000a70f510ec7be530f74e7bd66037e20289921a` |
+| **合同插件包 2.2.2（CLI / Skill / MCP）** | [下载 yihetong-contract.zip](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-contract.zip) | `2,169,776` 字节<br/>`86fb56f7695c1ba07866d9f4ca7b0b5b5f6079523a64981f263c180a5606c782` |
+| **SHA-256 校验清单** | [PACKAGE_SHA256SUMS.txt](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/PACKAGE_SHA256SUMS.txt) | 完整安装与回退指引见 [docs/INSTALLATION.md](docs/INSTALLATION.md) · [docs/CONTRACT_PLUGIN.md](docs/CONTRACT_PLUGIN.md) |
 
 ```powershell
 # Windows PowerShell 校验
-Get-FileHash .\yihetong-community-installer-2.0.1-r7-installer-20260922.zip -Algorithm SHA256
+Get-FileHash .\yihetong-community-installer-2.1.0.zip -Algorithm SHA256
 ```
 
 ```bash
 # Linux / WSL2 校验
-sha256sum yihetong-community-installer-2.0.1-r7-installer-20260922.zip
+sha256sum yihetong-community-installer-2.1.0.zip
 ```
 
 ---

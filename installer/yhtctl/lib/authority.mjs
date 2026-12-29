@@ -10,7 +10,17 @@ export function loadAuthorityMap(mapPath = defaultAuthorityMapPath) {
   return map
 }
 
+function isLoopbackHost(host) {
+  const normalized = String(host || '').trim().toLowerCase()
+  return normalized === '127.0.0.1' || normalized === 'localhost' || normalized === '::1'
+}
+
 function jdbcUrl(database) {
+  if (database.tlsMode === 'disabled-loopback-only' && !isLoopbackHost(database.host)) {
+    throw new YhtError(`Database tlsMode 'disabled-loopback-only' is forbidden for non-loopback host: ${database.host}`, {
+      code: 'DATABASE_TLS_LOOPBACK_REQUIRED',
+    })
+  }
   const params = new URLSearchParams({
     characterEncoding: 'UTF-8',
     serverTimezone: 'Asia/Shanghai',
@@ -46,8 +56,22 @@ function transformValue(field, value, profile, secrets, profileRoot) {
     return path.posix.join(profile.deployment.paths.configRoot, field.restrictedFilePath)
   }
   if (field.transform === 'restrictedFile') {
-    const relative = value.replace(/^file:\/\//, '')
-    return path.posix.join(profile.deployment.paths.configRoot, relative)
+    const relative = String(value || '').replace(/^file:\/\//, '')
+    const segments = relative.split(/[\\/]+/)
+    if (!relative || relative.startsWith('/') || segments.includes('..') || segments.includes('.')) {
+      throw new YhtError(`Restricted file path must not contain traversal segments: ${field.profilePath}`, {
+        code: 'RESTRICTED_FILE_PATH_INVALID',
+      })
+    }
+    const configRoot = path.posix.normalize(String(profile.deployment.paths.configRoot || '/'))
+    const resolved = path.posix.normalize(path.posix.join(configRoot, relative))
+    const certPrefix = path.posix.normalize(path.posix.join(configRoot, 'certificates')) + '/'
+    if (!resolved.startsWith(certPrefix)) {
+      throw new YhtError(`Restricted file path escapes certificates directory: ${field.profilePath}`, {
+        code: 'RESTRICTED_FILE_PATH_INVALID',
+      })
+    }
+    return resolved
   }
   if (field.transform === 'configRelativePath') {
     return path.posix.join(profile.deployment.paths.configRoot, String(value))
@@ -140,9 +164,169 @@ export function materializeAuthority({ profile, secrets = {}, mapPath, profileRo
     environment.YHT_DEPLOYMENT_PROVIDER = targetIdentity.provider
     environment.YHT_DEPLOYMENT_REGION = targetIdentity.region
     environment.YHT_DEPLOYMENT_INSTANCE_ID = targetIdentity.instanceId
-    environment.YHT_DEPLOYMENT_WORKBENCH_PROFILE = profile.deployment.identity.workbenchProfile
+    if (profile.deployment.identity.workbenchProfile) {
+      environment.YHT_DEPLOYMENT_WORKBENCH_PROFILE = profile.deployment.identity.workbenchProfile
+    }
     environment.YHT_DEPLOYMENT_CUSTOMER_CODE = targetIdentity.customerCode
     environment.YHT_DEPLOYMENT_TARGET_FINGERPRINT = sha256Object(targetIdentity)
+  }
+  if (profile.capabilities?.aiGateway?.enabled === true) {
+    const aiGateway = profile.capabilities.aiGateway
+    const aiGatewayPort = String(aiGateway.port ?? 8765)
+    const aiGatewayMcpPath = aiGateway.mcpPath || '/mcp'
+    const aiGatewayPublicBaseUrl = String(aiGateway.publicBaseUrl || profile.deployment.endpoints.apiBaseUrl).replace(/\/+$/, '')
+    const aiGatewayApiBaseUrl = `http://127.0.0.1:${profile.deployment.ports.api}`
+    const aiGatewayAuthModes = (Array.isArray(aiGateway.authModes) && aiGateway.authModes.length
+      ? aiGateway.authModes
+      : ['oauth2', 's2s']).join(',')
+    const aiGatewayToolPacks = (Array.isArray(aiGateway.toolPacks) && aiGateway.toolPacks.length
+      ? aiGateway.toolPacks
+      : ['core-signing']).join(',')
+    const aiGatewayAllowedRedirectHosts = (Array.isArray(aiGateway.allowedRedirectHosts)
+      ? aiGateway.allowedRedirectHosts
+      : []).join(',')
+    const aiGatewayFields = [
+      {
+        profilePath: 'capabilities.aiGateway.enabled',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_ENABLED',
+        value: 'true',
+      },
+      {
+        profilePath: 'capabilities.aiGateway.port',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_PORT',
+        value: aiGatewayPort,
+      },
+      {
+        profilePath: 'capabilities.aiGateway.mcpPath',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_MCP_PATH',
+        value: aiGatewayMcpPath,
+      },
+      {
+        profilePath: 'capabilities.aiGateway.publicBaseUrl',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_PUBLIC_BASE_URL',
+        value: aiGatewayPublicBaseUrl,
+      },
+      {
+        profilePath: 'deployment.ports.api',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_API_BASE_URL',
+        value: aiGatewayApiBaseUrl,
+      },
+      {
+        profilePath: 'capabilities.aiGateway.authModes',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_AUTH_MODES',
+        value: aiGatewayAuthModes,
+      },
+      {
+        profilePath: 'capabilities.aiGateway.toolPacks',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_TOOL_PACKS',
+        value: aiGatewayToolPacks,
+      },
+      {
+        profilePath: 'capabilities.aiGateway.allowedRedirectHosts',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_ALLOWED_REDIRECT_HOSTS',
+        value: aiGatewayAllowedRedirectHosts,
+      },
+    ]
+
+    const validateGatewaySecret = (fieldPath, resolvedValue) => {
+      if (resolvedValue === undefined || resolvedValue === null || String(resolvedValue).trim() === '') {
+        throw new YhtError(`Required AI gateway secret could not be resolved: ${fieldPath}`, {
+          code: 'AI_GATEWAY_SECRET_MISSING',
+        })
+      }
+      const str = String(resolvedValue)
+      if (!str.startsWith('<secret:') && str.trim().length < 16) {
+        throw new YhtError(`AI gateway secret for ${fieldPath} must be at least 16 characters`, {
+          code: 'AI_GATEWAY_SECRET_TOO_SHORT',
+        })
+      }
+    }
+
+    const internalSecretField = {
+      profilePath: 'capabilities.aiGateway.internalSecretRef',
+      priority: 'P2',
+      authority: 'bootstrap_env',
+      env: 'YHT_AI_GATEWAY_INTERNAL_SECRET',
+      sensitive: true,
+      transform: 'secret',
+    }
+    const internalSecretValue = transformValue(
+      internalSecretField,
+      aiGateway.internalSecretRef,
+      profile,
+      secrets,
+      profileRoot,
+    )
+    validateGatewaySecret('capabilities.aiGateway.internalSecretRef', internalSecretValue)
+    aiGatewayFields.push({ ...internalSecretField, value: internalSecretValue })
+
+    const effectiveAuthModeList = aiGatewayAuthModes.split(',').filter(Boolean)
+    if (effectiveAuthModeList.includes('s2s') && !aiGateway.s2sClientSecretRef) {
+      throw new YhtError('capabilities.aiGateway.s2sClientSecretRef is required when s2s auth mode is enabled', {
+        code: 'AI_GATEWAY_S2S_SECRET_REQUIRED',
+      })
+    }
+    if (aiGateway.s2sClientSecretRef) {
+      const s2sSecretField = {
+        profilePath: 'capabilities.aiGateway.s2sClientSecretRef',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_S2S_CLIENT_SECRET',
+        sensitive: true,
+        transform: 'secret',
+        optional: true,
+      }
+      const s2sSecretValue = transformValue(
+        s2sSecretField,
+        aiGateway.s2sClientSecretRef,
+        profile,
+        secrets,
+        profileRoot,
+      )
+      validateGatewaySecret('capabilities.aiGateway.s2sClientSecretRef', s2sSecretValue)
+      aiGatewayFields.push({ ...s2sSecretField, value: s2sSecretValue })
+    }
+    if (aiGateway.approvalSigningSecretRef) {
+      const approvalSecretField = {
+        profilePath: 'capabilities.aiGateway.approvalSigningSecretRef',
+        priority: 'P2',
+        authority: 'bootstrap_env',
+        env: 'YHT_AI_GATEWAY_APPROVAL_SIGNING_SECRET',
+        sensitive: true,
+        transform: 'secret',
+        optional: true,
+      }
+      const approvalSecretValue = transformValue(
+        approvalSecretField,
+        aiGateway.approvalSigningSecretRef,
+        profile,
+        secrets,
+        profileRoot,
+      )
+      validateGatewaySecret('capabilities.aiGateway.approvalSigningSecretRef', approvalSecretValue)
+      aiGatewayFields.push({ ...approvalSecretField, value: approvalSecretValue })
+    }
+
+    for (const record of aiGatewayFields) {
+      records.push(record)
+      environment[record.env] = record.value
+    }
   }
   return {
     map,
@@ -165,16 +349,16 @@ export function driftPlan({ deployRows = [], authority, compatibilityMode }) {
     const value = row.configValue ?? row.config_value ?? ''
     const sensitive = Boolean(row.sensitive) || Boolean(intended[key]?.sensitive)
     seen.add(key)
-    if (!intended[key]) {
-      findings.push({ key, severity: 'warning', code: 'UNKNOWN_DB_OVERRIDE', sensitive })
-      continue
-    }
     if (sensitive && !compatibilityMode) {
       findings.push({ key, severity: 'error', code: 'SENSITIVE_DB_OVERRIDE_BLOCKED', sensitive: true })
       continue
     }
     if (sensitive) {
       findings.push({ key, severity: 'warning', code: 'SENSITIVE_DB_OVERRIDE_COMPATIBILITY', sensitive: true })
+      continue
+    }
+    if (!intended[key]) {
+      findings.push({ key, severity: 'warning', code: 'UNKNOWN_DB_OVERRIDE', sensitive: false })
       continue
     }
     if (String(value).trim() !== String(intended[key].value).trim()) {

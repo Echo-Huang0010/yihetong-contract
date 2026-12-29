@@ -78,9 +78,19 @@ function semanticErrors(profile) {
   if (profile.deployment.identity?.workbenchProfile === 'unconfirmed') {
     errors.push({ path: '/deployment/identity/workbenchProfile', code: 'UNCONFIRMED_WORKBENCH_PROFILE_FORBIDDEN' })
   }
+  const aiGateway = profile.capabilities?.aiGateway
   const ports = [profile.deployment.ports.api, profile.deployment.ports.website]
+  if (aiGateway?.enabled === true) {
+    ports.push(aiGateway.port ?? 8765)
+  }
   if (new Set(ports).size !== ports.length) {
     errors.push({ path: '/deployment/ports', code: 'PORT_COLLISION' })
+  }
+  if (aiGateway?.enabled === true) {
+    const authModes = Array.isArray(aiGateway.authModes) ? aiGateway.authModes : ['oauth2', 's2s']
+    if (authModes.includes('s2s') && !aiGateway.s2sClientSecretRef) {
+      errors.push({ path: '/capabilities/aiGateway/s2sClientSecretRef', code: 'AI_GATEWAY_S2S_SECRET_REQUIRED' })
+    }
   }
   const roots = Object.values(profile.deployment.paths)
   if (new Set(roots).size !== roots.length) {
@@ -123,7 +133,7 @@ function semanticErrors(profile) {
   for (const id of profile.miniProgram.platformActionIds || []) {
     if (!actionIds.has(id)) errors.push({ path: '/miniProgram/platformActionIds', code: 'EXTERNAL_ACTION_NOT_FOUND', id })
   }
-  if (profile.metadata.environment === 'production' && profile.miniProgram.appId === 'wxEXAMPLE000000000') {
+  if (profile.metadata.environment === 'production' && profile.miniProgram.appId === 'wx0000000000000000') {
     errors.push({ path: '/miniProgram/appId', code: 'SYNTHETIC_APP_ID_FORBIDDEN_IN_PRODUCTION' })
   }
   return errors

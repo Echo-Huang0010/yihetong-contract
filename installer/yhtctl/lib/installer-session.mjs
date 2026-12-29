@@ -1,8 +1,9 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto'
-import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { atomicWrite, canonicalJson, readJson, sha256Object, YhtError } from './common.mjs'
+import { redactDisplayText } from './human-format.mjs'
 
 const FORMAT_VERSION = 1
 const SECRET_KEY_PATTERN = /(?:password|token|private.?key|app.?secret|access.?key.?secret|secret.?value|credential.?value)/i
@@ -62,6 +63,27 @@ function appendEventFile(filePath, event) {
   chmodSync(filePath, 0o600)
 }
 
+function computeSessionFingerprint({ formatVersion = FORMAT_VERSION, packageRoot, mode, platform, config }) {
+  return sha256Object({
+    formatVersion,
+    packageRoot,
+    mode,
+    platform,
+    config,
+  })
+}
+
+function sanitizeLastError(lastError) {
+  if (!lastError) return null
+  if (typeof lastError === 'string') return { message: redactDisplayText(lastError) }
+  if (typeof lastError !== 'object') return null
+  const sanitized = sanitize(lastError)
+  return {
+    ...sanitized,
+    ...(typeof sanitized.message === 'string' ? { message: redactDisplayText(sanitized.message) } : {}),
+  }
+}
+
 export function createInstallerSession({ root, packageRoot, mode = 'quick', platform = process.platform, config = {}, createdBy = 'cli' }) {
   if (!['quick', 'custom'].includes(mode)) throw new YhtError('Installer mode must be quick or custom', { code: 'INSTALLER_MODE_INVALID' })
   const id = randomUUID()
@@ -87,7 +109,7 @@ export function createInstallerSession({ root, packageRoot, mode = 'quick', plat
     lastError: null,
     entries: [],
   }
-  session.sessionFingerprint = sha256Object({
+  session.sessionFingerprint = computeSessionFingerprint({
     formatVersion: FORMAT_VERSION,
     packageRoot: session.packageRoot,
     mode,
@@ -105,6 +127,58 @@ export function readInstallerSession({ root, id }) {
   return readJson(paths.sessionFile)
 }
 
+export function listInstallerSessions({ root, limit = 5 } = {}) {
+  const sessionRoot = path.resolve(root || defaultStateRoot())
+  const sessionsDir = path.join(sessionRoot, 'sessions')
+  if (!existsSync(sessionsDir)) return []
+  const max = Math.max(0, Number.isFinite(Number(limit)) ? Math.trunc(Number(limit)) : 5)
+  if (max === 0) return []
+  let dirEntries = []
+  try {
+    dirEntries = readdirSync(sessionsDir, { withFileTypes: true })
+  } catch {
+    return []
+  }
+  const summaries = []
+  for (const entry of dirEntries) {
+    if (!entry.isDirectory()) continue
+    const sessionFile = path.join(sessionsDir, entry.name, 'session.json')
+    if (!existsSync(sessionFile)) continue
+    try {
+      const raw = readJson(sessionFile)
+      if (!raw || typeof raw !== 'object' || !/^[0-9a-f-]{36}$/i.test(String(raw.id || ''))) continue
+      const safe = sanitize(raw)
+      const config = safe.config && typeof safe.config === 'object' ? safe.config : {}
+      const cleanSummaryText = (value) => (typeof value === 'string' && value ? redactDisplayText(value) : null)
+      summaries.push({
+        id: safe.id,
+        mode: safe.mode || 'quick',
+        status: safe.status || 'created',
+        phase: safe.phase || 'environment',
+        createdAt: safe.createdAt || null,
+        updatedAt: safe.updatedAt || safe.createdAt || null,
+        projectName: cleanSummaryText(config.projectName),
+        companyName: cleanSummaryText(config.companyName),
+        baseDomain: cleanSummaryText(config.baseDomain),
+        environment: cleanSummaryText(config.environment),
+        installProfile: cleanSummaryText(config.installProfile),
+        hasBackup: Boolean(config.communityBackup || config.rollbackReceipt),
+        entries: Array.isArray(safe.entries) ? safe.entries : [],
+        lastError: sanitizeLastError(safe.lastError),
+      })
+    } catch {
+      // Skip unreadable or malformed session files safely.
+    }
+  }
+  summaries.sort((a, b) => {
+    const timeA = Date.parse(a.updatedAt || a.createdAt || '') || 0
+    const timeB = Date.parse(b.updatedAt || b.createdAt || '') || 0
+    if (timeB !== timeA) return timeB - timeA
+    return String(b.id).localeCompare(String(a.id))
+  })
+  return summaries.slice(0, max)
+}
+
 export function updateInstallerSession({ root, id, patch }) {
   const paths = pathsFor(root, id)
   const current = readInstallerSession({ root, id })
@@ -117,6 +191,38 @@ export function updateInstallerSession({ root, id, patch }) {
   }
   writePrivateJson(paths.sessionFile, next)
   return next
+}
+
+export function updateInstallerSessionConfig({ root, id, mode, config } = {}) {
+  if (mode !== undefined && mode !== null && !['quick', 'custom'].includes(mode)) {
+    throw new YhtError('Installer mode must be quick or custom', { code: 'INSTALLER_MODE_INVALID' })
+  }
+  if (config !== undefined && config !== null && (typeof config !== 'object' || Array.isArray(config))) {
+    throw new YhtError('Installer config must be an object', { code: 'INSTALLER_CONFIG_INVALID' })
+  }
+  const paths = pathsFor(root, id)
+  const current = readInstallerSession({ root, id })
+  const nextMode = mode !== undefined && mode !== null ? mode : current.mode
+  const nextConfig = {
+    ...(current.config && typeof current.config === 'object' ? current.config : {}),
+    ...sanitize(config || {}),
+  }
+  const next = {
+    ...current,
+    mode: nextMode,
+    config: nextConfig,
+    updatedAt: new Date().toISOString(),
+  }
+  next.sessionFingerprint = computeSessionFingerprint({
+    formatVersion: current.formatVersion || FORMAT_VERSION,
+    packageRoot: current.packageRoot,
+    mode: nextMode,
+    platform: current.platform,
+    config: nextConfig,
+  })
+  writePrivateJson(paths.sessionFile, next)
+  appendInstallerEvent({ root, id: current.id, stage: 'session', status: 'pass', message: '配置参数已更新。', source: 'web' })
+  return publicInstallerSession({ root, id: current.id })
 }
 
 export function appendInstallerEvent({ root, id, stage, status, message, code = null, details = null, source = 'engine' }) {

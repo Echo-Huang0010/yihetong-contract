@@ -38,24 +38,25 @@
 
 可直接下载经过校验的社区安装包（社区体验免费 `¥0`，不要求 License 或 Lease，正式签署保持关闭）：
 
-- 社区安装包：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-community-installer-2.0.1-r7-installer-20260922.zip>
-- 文件大小：`400644368` 字节
-- SHA-256：`8a230a5dfeb7bc4349e1466d0c698344cd443fd53175c2247c000b8c7d70fe64`
-- 合同插件 2.2.2：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/yihetong-contract.zip>
-- 合同插件 SHA-256：`ceeab09c0777e46b22fdf58a8c974f371c41fe26c4a50c69c0977003716cadd9`
-- 校验清单：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.0.1-r7-installer-20260922/PACKAGE_SHA256SUMS.txt>
+- 社区安装包：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip>
+- 文件大小：`395455958` 字节
+- SHA-256：`671628e84276b22e474a1e8d000a70f510ec7be530f74e7bd66037e20289921a`
+- 合同插件 2.2.2：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-contract.zip>
+- 合同插件 SHA-256：`86fb56f7695c1ba07866d9f4ca7b0b5b5f6079523a64981f263c180a5606c782`
+- 校验清单：<https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/PACKAGE_SHA256SUMS.txt>
 - 合同插件安装与验收：[CONTRACT_PLUGIN.md](CONTRACT_PLUGIN.md)
+- AI 合同模型配置（DeepSeek 官方接口优化）：[AI_MODEL_CONFIG.md](AI_MODEL_CONFIG.md)
 
 ### 校验命令
 
 ```powershell
 # Windows PowerShell
-Get-FileHash .\yihetong-community-installer-2.0.1-r7-installer-20260922.zip -Algorithm SHA256
+Get-FileHash .\yihetong-community-installer-2.1.0.zip -Algorithm SHA256
 ```
 
 ```bash
 # Linux / WSL2
-sha256sum yihetong-community-installer-2.0.1-r7-installer-20260922.zip
+sha256sum yihetong-community-installer-2.1.0.zip
 ```
 
 ---
@@ -64,4 +65,4 @@ sha256sum yihetong-community-installer-2.0.1-r7-installer-20260922.zip
 
 - **支持环境**：Windows 10/11 + WSL2 Ubuntu、Ubuntu 22.04 LTS / 24.04 LTS、Debian 12（快速容器模式）及 Rocky Linux 9，不绑定特定云厂商。
 - **密钥与安全边界**：严禁将明文密码、AccessKey、AppSecret 或 TLS 私钥写入 `customer-profile.yaml` 或 Git 仓库；应通过受保护环境变量或管理后台加密卡片录入。
-- **商业授权与合同额度**：商业授权（自助年付 `¥980/年`、永久买断 `¥2,280`、全包交付旗舰版 `¥3,980`）与 6 档合同额度包（`¥100` 起，大客包低至 `¥1.38/份`）统一在 [开放智能平台](https://smart.yi-types.com/) 开通；单买人工远程代装 `¥1,200/次`，小程序上架指导 `¥800/次`。详见 [COMMERCIAL-LICENSE.md](../COMMERCIAL-LICENSE.md)。
+- **商业授权与合同额度**：商业版本授权、正式 CA 签署份额与人工交付服务请前往 [开放智能平台](https://smart.yi-types.com/) 查看最新方案与自助开通，详见 [COMMERCIAL-LICENSE.md](../COMMERCIAL-LICENSE.md)。

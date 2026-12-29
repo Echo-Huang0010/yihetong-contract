@@ -126,143 +126,63 @@ export interface UploadFileResponse {
   };
 }
 
+function normalizeUploadedFileUrl(response: any): string {
+  const candidates = [
+    response?.data?.data,
+    response?.data?.url,
+    response?.data,
+    response?.url,
+    response,
+  ];
+  const value = candidates
+    .filter((item) => typeof item === 'string')
+    .map((item) => item.trim())
+    .find(Boolean);
+  return value || '';
+}
+
 /**
  * 上传合同文件
  * @param file 文件对象
  * @param config 可选配置，包含上传进度回调
  * @returns 上传结果
  */
-export function uploadContractFile(
+export async function uploadContractFile(
   file: File,
   config?: {
     onUploadProgress?: (progressEvent: any) => void;
   }
 ) {
-  return new Promise((resolve, reject) => {
-    console.log('开始上传文件，文件信息:', {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-    });
+  if (!file) {
+    throw new Error('文件对象为空，请重新选择文件');
+  }
 
-    // 步骤1: 获取OSS上传策略
-    console.log('Step1: 获取OSS上传策略');
-    axios
-      .get('/mgt/upload')
-      .then((policyRes) => {
-        console.log('获取上传策略响应:', policyRes);
-
-        if (policyRes.code !== 0) {
-          console.error('获取上传策略失败:', policyRes);
-          reject(new Error(policyRes.message || '获取上传策略失败'));
-          return;
-        }
-
-        const oss = policyRes.data;
-        console.log('OSS配置信息:', {
-          host: oss.host,
-          dir: oss.dir,
-          callback:
-            oss.callback?.length > 100
-              ? `${oss.callback.substring(0, 100)}...`
-              : oss.callback,
-          hasBucket: !!oss.bucketName,
-        });
-
-        // 步骤2: 构建OSS上传路径
-        const date = new Date();
-        const dateStr = `${date.getFullYear()}${(date.getMonth() + 1)
-          .toString()
-          .padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}`;
-        const key = `contract/${dateStr}/${Date.now()}_${file.name}`;
-        console.log('生成的OSS文件路径:', key);
-
-        // 创建表单数据
-        const formData = new FormData();
-        formData.append('policy', oss.policy);
-        formData.append('key', key);
-        formData.append('OSSAccessKeyId', oss.accessKeyId);
-        formData.append('signature', oss.signature);
-        if (oss.securityToken) {
-          formData.append('x-oss-security-token', oss.securityToken);
-        }
-        formData.append('bucketName', oss.bucketName);
-        formData.append('file', file);
-
-        console.log('Step2: 开始上传文件到OSS，目标地址:', oss.host);
-
-        // 步骤2: 上传文件到OSS，使用原生XMLHttpRequest绕过拦截器
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', oss.host, true);
-
-        // 绑定进度事件
-        xhr.upload.onprogress = (progressEvent) => {
-          if (progressEvent.lengthComputable) {
-            const percent = Math.floor(
-              (progressEvent.loaded / progressEvent.total) * 100
-            );
-            console.log(`上传进度: ${percent}%`);
-            if (config?.onUploadProgress) {
-              config.onUploadProgress(progressEvent);
-            }
-          }
-        };
-
-        // 绑定完成事件
-        xhr.onload = function () {
-          console.log('OSS上传响应状态:', xhr.status);
-          console.log('OSS上传响应内容:', xhr.responseText);
-
-          if (xhr.status === 204 || xhr.status === 200) {
-            const fileUrl = `${oss.host}/${key}`;
-            console.log('文件上传成功，文件URL:', fileUrl);
-
-            // 步骤3: 提交文件信息
-            console.log('Step3: 向系统提交文件信息');
-            axios
-              .post<UploadFileResponse>(
-                CONTRACT_PATHS.ATTACHMENT,
-                {
-                  url: fileUrl,
-                  name: file.name,
-                },
-                {
-                  headers: getAuthHeaders(),
-                }
-              )
-              .then((attachmentRes) => {
-                console.log('文件信息提交成功:', attachmentRes);
-                resolve(attachmentRes);
-              })
-              .catch((error) => {
-                console.error('提交文件信息失败:', error);
-                reject(error);
-              });
-          } else {
-            console.error('文件上传到OSS失败，状态码:', xhr.status);
-            console.error('响应内容:', xhr.responseText);
-            reject(new Error(`文件上传到OSS失败，状态码: ${xhr.status}`));
-          }
-        };
-
-        // 绑定错误事件
-        xhr.onerror = function (e) {
-          console.error('OSS上传网络错误:', e);
-          reject(new Error('文件上传网络错误'));
-        };
-
-        // 发送请求
-        xhr.send(formData);
-      })
-      .catch((error) => {
-        console.error('获取上传策略失败，详细信息:', error);
-        if (error.response) {
-          console.error('错误响应状态:', error.response.status);
-          console.error('错误响应数据:', error.response.data);
-        }
-        reject(error);
-      });
+  const formData = new FormData();
+  formData.append('file', file, file.name);
+  const uploadResponse: any = await axios.post('/mgt/upload/v1/oss', formData, {
+    onUploadProgress: (progressEvent) => {
+      if (progressEvent.lengthComputable && config?.onUploadProgress) {
+        config.onUploadProgress(progressEvent);
+      }
+    },
   });
+  const fileUrl = normalizeUploadedFileUrl(uploadResponse);
+  if (!fileUrl) {
+    throw new Error(
+      uploadResponse?.message || uploadResponse?.data?.message || '文件上传失败'
+    );
+  }
+
+  return axios.post<UploadFileResponse>(
+    CONTRACT_PATHS.ATTACHMENT,
+    {
+      url: fileUrl,
+      name: file.name,
+    },
+    {
+      headers: getAuthHeaders(),
+    }
+  );
 }
 
 /**

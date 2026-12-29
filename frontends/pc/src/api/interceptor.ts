@@ -11,6 +11,10 @@ import type { AxiosRequestConfig, AxiosResponse } from 'axios';
 import { Message, Modal } from '@arco-design/web-vue';
 import { useUserStore } from '@/store';
 import { getToken } from '@/utils/auth';
+import {
+  normalizeApiBaseUrl,
+  sanitizeRequestBaseUrl,
+} from '@/utils/api-base';
 import defaultSettings from '@/config/settings.json';
 
 interface commonList {
@@ -27,12 +31,18 @@ declare module 'axios' {
   }
   export function create(config?: AxiosRequestConfig): AxiosInstance;
 }
-if (import.meta.env.VITE_API_BASE_URL) {
-  axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL;
+const normalizedApiBaseUrl = normalizeApiBaseUrl(
+  import.meta.env.VITE_API_BASE_URL
+);
+if (normalizedApiBaseUrl) {
+  axios.defaults.baseURL = normalizedApiBaseUrl;
 }
 
 axios.interceptors.request.use(
   (config: AxiosRequestConfig) => {
+    if (config.baseURL) {
+      config.baseURL = sanitizeRequestBaseUrl(config.baseURL, config.url);
+    }
     // let each request carry token
     // this example using the JWT token
     // x-access-token is a custom headers key

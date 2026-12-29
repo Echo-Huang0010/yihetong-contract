@@ -1,0 +1,182 @@
+server:
+  port: ${SERVER_PORT:8763}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  host: ${SERVER_HOST:api.example.com}
+
+client:
+  h5-base-url: ${H5_BASE_URL:https://h5.example.com}
+
+yht:
+  deploy-config:
+    # Recommended mode ignores sensitive values in system_deploy_config.
+    # Set true only as a time-bounded migration compatibility measure.
+    sensitive-db-compatibility-mode: ${SENSITIVE_DB_COMPATIBILITY_MODE:false}
+  commercial-license:
+    # Existing customer installations without VNext license material remain compatible.
+    # Official VNext profiles always render YHT_LICENSE_ENFORCEMENT=required.
+    enforcement: ${YHT_LICENSE_ENFORCEMENT:legacy}
+    product: ${YHT_LICENSE_PRODUCT:yihetong}
+    edition: ${YHT_LICENSE_EDITION:use}
+    instance-id: ${YHT_LICENSE_INSTANCE_ID:}
+    control-plane-url: ${YHT_LICENSE_CONTROL_PLANE_URL:}
+    license-path: ${YHT_LICENSE_PATH:/etc/yihetong/commercial/license.json}
+    lease-path: ${YHT_LICENSE_LEASE_PATH:/etc/yihetong/commercial/lease.json}
+    trust-bundle-path: ${YHT_LICENSE_TRUST_BUNDLE_PATH:/etc/yihetong/commercial/trust-bundle.json}
+    identity-path: ${YHT_LICENSE_IDENTITY_PATH:/etc/yihetong/commercial/instance.json}
+    private-key-path: ${YHT_LICENSE_PRIVATE_KEY_PATH:/etc/yihetong/commercial/instance-private.pem}
+    state-path: ${YHT_LICENSE_STATE_PATH:/var/lib/yihetong/commercial/clock-state.json}
+    profile-fingerprint: ${YHT_LICENSE_PROFILE_FINGERPRINT:}
+    expected-version: ${YHT_LICENSE_EXPECTED_VERSION:}
+    installer-manifest-fingerprint: ${YHT_LICENSE_INSTALLER_MANIFEST_FINGERPRINT:}
+    trust-bundle-fingerprint: ${YHT_LICENSE_TRUST_BUNDLE_FINGERPRINT:}
+    lease-required: ${YHT_LICENSE_LEASE_REQUIRED:true}
+    lease-refresh-seconds: ${YHT_LICENSE_REFRESH_SECONDS:900}
+    offline-grace-seconds: ${YHT_LICENSE_OFFLINE_GRACE_SECONDS:86400}
+    clock-skew-seconds: ${YHT_LICENSE_CLOCK_SKEW_SECONDS:300}
+
+spring:
+  datasource:
+    # Keep SQL parameters out of production stdout; P6Spy is test-only.
+    driverClassName: com.mysql.cj.jdbc.Driver
+    # allowPublicKeyRetrieval is acceptable only for a loopback/non-TLS MySQL 8 deployment.
+    # Remote databases must use a verified TLS connection or a pinned server RSA key.
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/esign?characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:esign}
+    password: ${DB_PASSWORD:change_me}
+    max-idle: 10
+    max-wait: 10000
+    min-idle: 5
+    initial-size: 5
+    validation-query: SELECT 1
+    test-on-borrow: false
+    test-while-idle: true
+    time-between-eviction-runs-millis: 300000
+
+mini-app:
+  app-id: ${MINI_APP_ID:change_me}
+  app-key: ${MINI_APP_SECRET:change_me}
+
+logging:
+  level:
+    root: INFO
+
+user-redis:
+  host: ${USER_REDIS_HOST:127.0.0.1}
+  port: ${USER_REDIS_PORT:6379}
+  database: ${USER_REDIS_DATABASE:0}
+  password: ${USER_REDIS_PASSWORD:}
+  max-active: 8
+  max-idle: 8
+  max-wait: -1
+  min-idle: 0
+
+default-redis:
+  host: ${DEFAULT_REDIS_HOST:127.0.0.1}
+  port: ${DEFAULT_REDIS_PORT:6379}
+  database: ${DEFAULT_REDIS_DATABASE:1}
+  password: ${DEFAULT_REDIS_PASSWORD:}
+  max-active: 8
+  max-idle: 8
+  max-wait: -1
+  min-idle: 0
+
+openapi:
+  app-key: ${OPENAPI_APP_KEY:change_me}
+  app-secret: ${OPENAPI_APP_SECRET:change_me}
+  domain: ${OPENAPI_DOMAIN:https://openapi.yi-types.com/api}
+  redirect-url: ${OPENAPI_REDIRECT_URL:https://resource.yi-types.com/mp-weixin/H5/home.html?source=%s&t=%s&ext=%s}
+  auth-notify-url: https://${server.host}/ocb/auth/pass
+  seal-notify-url: https://${server.host}/ocb/seal/change
+  sign-flow-notify-url: https://${server.host}/ocb/sign/change
+  individual-auth-mode: 2
+
+wx:
+  pay:
+    appId: ${WX_PAY_APP_ID:change_me}
+    mchId: ${WX_PAY_MCH_ID:change_me}
+    # Required protected runtime secret; preflight rejects blank/change_me.
+    apiV3Key: ${WX_PAY_API_V3_KEY:change_me}
+    privateCertPath: ${WX_PAY_CERT_PATH:/home/cert/apiclient_cert.pem}
+    privateKeyPath: ${WX_PAY_PRIVATE_KEY_PATH:/home/cert/apiclient_key.pem}
+    notifyUrl: https://${server.host}/cb/meal-pay
+    certSerialNo: ${WX_PAY_CERT_SERIAL_NO:change_me}
+    # 微信支付公钥模式专用；平台证书模式保持为空。
+    publicKeyId: ${WX_PAY_PUBLIC_KEY_ID:}
+    publicKeyPath: ${WX_PAY_PUBLIC_KEY_PATH:}
+
+storage:
+  mode: ${STORAGE_MODE:local}
+  local-root: ${STORAGE_LOCAL_ROOT:/var/lib/yihetong/storage}
+
+aliyun:
+  oss:
+    region: ${OSS_REGION:oss-cn-heyuan}
+    ram-role-name: ${OSS_RAM_ROLE_NAME:change_me}
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+    private-bucket: ${OSS_PRIVATE_BUCKET:change_me}
+    assets-bucket: ${OSS_ASSETS_BUCKET:change_me}
+    internal-endpoint: ${OSS_INTERNAL_ENDPOINT:oss-cn-heyuan-internal.aliyuncs.com}
+    external-endpoint: ${OSS_EXTERNAL_ENDPOINT:oss-cn-heyuan.aliyuncs.com}
+    private-domain: ${OSS_PRIVATE_DOMAIN:https://change-me-private.oss-cn-heyuan.aliyuncs.com}
+    assets-domain: ${OSS_ASSETS_DOMAIN:https://change-me-assets.oss-cn-heyuan.aliyuncs.com}
+    private-url-expire-seconds: ${OSS_PRIVATE_URL_EXPIRE_SECONDS:900}
+    upload-policy-expire-seconds: ${OSS_UPLOAD_POLICY_EXPIRE_SECONDS:300}
+  sms:
+    access-key-id: ${ALIYUN_SMS_ACCESS_KEY_ID:change_me}
+    access-key-secret: ${ALIYUN_SMS_ACCESS_KEY_SECRET:change_me}
+    endpoint: ${ALIYUN_SMS_ENDPOINT:dysmsapi.aliyuncs.com}
+    sign-name: ${ALIYUN_SMS_SIGN_NAME:change_me}
+    captcha-template-code: ${ALIYUN_SMS_CAPTCHA_TEMPLATE_CODE:change_me}
+
+system:
+  config:
+    app-env: 3
+    message-plan: 1
+    tc-timeout: 30
+    token-plan: 1
+    get-token-url:
+    document-path: /tmp/documents
+    level-one-commission-rate: 0.05
+    level-two-commission-rate: 0.03
+
+deep-seek:
+  api:
+    key: ${DEEPSEEK_API_KEY:change_me}
+    url: ${DEEPSEEK_API_URL:https://api.deepseek.com/v1}
+    model: ${DEEPSEEK_MODEL:deepseek-chat}
+    temperature: ${DEEPSEEK_TEMPERATURE:0.4}
+    max-tokens: ${DEEPSEEK_MAX_TOKENS:8192}
+    stream: false
+    connect-timeout: ${DEEPSEEK_CONNECT_TIMEOUT:10000}
+    read-timeout: ${DEEPSEEK_READ_TIMEOUT:120000}
+    max-retries: ${DEEPSEEK_MAX_RETRIES:3}
+    retry-delay: ${DEEPSEEK_RETRY_DELAY:1000}
+    # 可选按场景覆盖（不配置时默认继承上方 model / max-tokens，兼容 deepseek-chat / deepseek-reasoner 及任意 OpenAI 兼容网关）
+    generate-model: ${DEEPSEEK_GENERATE_MODEL:}
+    generate-temperature: ${DEEPSEEK_GENERATE_TEMPERATURE:0.4}
+    generate-max-tokens: ${DEEPSEEK_GENERATE_MAX_TOKENS:8192}
+    audit-model: ${DEEPSEEK_AUDIT_MODEL:}
+    audit-temperature: ${DEEPSEEK_AUDIT_TEMPERATURE:0.2}
+    audit-max-tokens: ${DEEPSEEK_AUDIT_MAX_TOKENS:8192}
+    compare-model: ${DEEPSEEK_COMPARE_MODEL:}
+    compare-temperature: ${DEEPSEEK_COMPARE_TEMPERATURE:0.1}
+    compare-max-tokens: ${DEEPSEEK_COMPARE_MAX_TOKENS:8192}
+    compare-json-mode: ${DEEPSEEK_COMPARE_JSON_MODE:true}
+
+# One-time fixed administrator provisioning for an empty database. The login
+# account is always 18888888888; set a unique password for every customer.
+bootstrap:
+  admin:
+    enabled: ${BOOTSTRAP_ADMIN_ENABLED:false}
+    name: ${BOOTSTRAP_ADMIN_NAME:系统管理员}
+    phone: ${BOOTSTRAP_ADMIN_PHONE:18888888888}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
+
+ocr:
+  id-card:
+    enabled: ${OCR_ID_CARD_ENABLED:true}
+    provider: ${OCR_ID_CARD_PROVIDER:baidu}
+    fallback-openapi-enabled: ${OCR_ID_CARD_FALLBACK_OPENAPI_ENABLED:false}
+    baidu-api-key: ${BAIDU_OCR_API_KEY:}
+    baidu-secret-key: ${BAIDU_OCR_SECRET_KEY:}

@@ -42,6 +42,7 @@ import {
   restoreDatabase,
 } from './database.mjs'
 import { verifyConfigurationWorkspace, verifyPackage } from './package.mjs'
+import { configureIntegratedFrontend } from './frontend-configuration.mjs'
 import { commandExists, run, targetPath } from './system.mjs'
 
 const API_SERVICE = 'yihetong-api.service'
@@ -183,7 +184,7 @@ function copyTree(source, target) {
   })
 }
 
-function composeRelease({ packageRoot, payloadDir, customerRoot, releaseDir, version, profileFingerprint, packageCheck, customerCheck }) {
+function composeRelease({ packageRoot, payloadDir, customerRoot, releaseDir, version, profileFingerprint, packageCheck, customerCheck, profile }) {
   const markerPath = path.join(releaseDir, '.yht-release.json')
   const expected = {
     version,
@@ -226,6 +227,9 @@ function composeRelease({ packageRoot, payloadDir, customerRoot, releaseDir, ver
       })
     }
     copyTree(source, path.join(releaseDir, frontend))
+    if (integratedCommunityFrontends && profile.installProfile === 'commercial') {
+      configureIntegratedFrontend(path.join(releaseDir, frontend), profile.deployment.endpoints)
+    }
   }
   atomicWrite(markerPath, canonicalJson(expected), 0o640)
   return { created: true, marker: expected }
@@ -915,7 +919,10 @@ export async function install({
   const integratedCommunity = profile.installProfile === 'community'
     && metadata.edition === 'community'
     && metadata.packageKind === 'community-installer'
-  const customerCheck = integratedCommunity
+  const integratedCommercial = profile.installProfile === 'commercial' && metadata.edition === 'commercial'
+    && metadata.packageKind === 'generic-installer' && metadata.configurationWorkspaceSupported === true
+    && existsSync(path.join(customerRoot, 'CONFIG_WORKSPACE.json'))
+  const customerCheck = integratedCommunity || integratedCommercial
     ? verifyConfigurationWorkspace(customerRoot)
     : verifyPackage(customerRoot)
   const paths = statePaths(profile, rootPrefix)
@@ -1061,6 +1068,7 @@ export async function install({
     }
 
     const releaseComposition = composeRelease({
+      profile,
       packageRoot,
       payloadDir,
       customerRoot,
