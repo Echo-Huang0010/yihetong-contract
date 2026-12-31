@@ -51,6 +51,7 @@
 | **下载社区安装包** | [下载 v2.1.0 统一安装包（377 MB）](https://yeeco.oss-cn-chengdu.aliyuncs.com/open-source/contract-pro/releases/2.1.0/yihetong-community-installer-2.1.0.zip) | Windows 图形向导 + Ubuntu 一键脚本，开源免费体验 |
 | **安装与开发文档** | [安装说明](docs/INSTALLATION.md) · [AI 模型配置](docs/AI_MODEL_CONFIG.md) · [快速上手](docs/QUICKSTART.md) · [文档中心](https://smart.yi-types.com/docs.html) | 34 篇部署指南、配置手册与开放接口文档 |
 | **开源代码仓库** | [GitHub 主仓](https://github.com/Echo-Huang0010/yihetong-contract) · [Gitee 国内镜像](https://gitee.com/yi-lian-shu-ju/Contract.Pro) | 4 套前端源码（AGPL-3.0-only）、部署脚本与版本记录 |
+| **AI 合同 MCP 插件仓** | [GitHub（yihetong-contract-mcp）](https://github.com/Echo-Huang0010/yihetong-contract-mcp) · [Gitee 国内镜像](https://gitee.com/yi-lian-shu-ju/yihetong-contract-mcp) | Claude Code / Codex / Cursor / WorkBuddy / Dify / Coze 直连插件（28 项受控工具，官方入口与私有化双支持） |
 
 > 体验环境仅用于查看功能流程，不承诺永久保存测试数据，请勿上传真实证件、正式商业合同、公章或私钥。
 
@@ -124,7 +125,7 @@ Contract.Pro 围绕同一份合同打通**微信小程序、手机 H5、PC 用�
 - 支持 Claude Code、Codex、Cursor、WorkBuddy 及企业内部智能体直连
 
 <p align="center">
-  <img src="docs/assets/articles/09-mcp-gateway-architecture.png" alt="Contract.Pro 28 项工具受控 AI 合同网关架构" width="100%">
+  <img src="docs/assets/mcp-architecture.png" alt="Contract.Pro 28 项工具受控 AI 合同网关架构" width="100%">
 </p>
 
 ---
