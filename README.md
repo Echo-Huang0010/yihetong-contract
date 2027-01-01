@@ -2,10 +2,10 @@
   <img src="docs/assets/yihetong-promo-poster.jpg" alt="一合通 Contract.Pro 开源私有化电子合同平台" width="100%">
 </p>
 
-<h1 align="center">Contract.Pro（一合通）</h1>
+<h1 align="center">Contract.Pro（一合通，原 Mini-Contract）</h1>
 
 <p align="center">
-  <strong>开源电子合同 · 合法电子签署 · 私有化部署 · 全流程合同管理平台</strong>
+  <strong>开源电子合同 · 合法电子签署 · 私有化部署 · 全流程合同管理平台（formerly Mini-Contract）</strong>
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
   <a href="https://gitee.com/yi-lian-shu-ju/Contract.Pro">Gitee</a>
 </p>
 
-> 面向企业、软件服务商、实施团队与独立开发者的私有化电子合同平台：4 套前端源码开源（`AGPL-3.0-only`），支持单域名五端 5 分钟装机、默认本机磁盘存储，内置 28 项工具受控 AI 合同网关（MCP / OpenAPI 3.1），正式签署服务支持对接权威 CA 机构。
+> **一合通 Contract.Pro（原开源项目 Mini-Contract）** 面向企业、软件服务商、实施团队与独立开发者的私有化电子合同平台：4 套前端源码开源（`AGPL-3.0-only`，含微信小程序、手机 H5、PC 用户端、白标官网），支持单域名五端 5 分钟装机、默认本机磁盘存储，内置 28 项工具受控 AI 合同网关（MCP / OpenAPI 3.1），正式签署服务支持对接权威 CA 机构。
 
 ---
 
